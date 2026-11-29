@@ -68,6 +68,12 @@ module m_vlsit_axi2tlul_top #(
   // Parameter values: 0 = round-robin, 1 = read priority, 2 = write priority; default is 0.
   // Parameter unit: none
   parameter logic [31:0] PARA_ARB_MODE = 0,
+  // Parameter Description: priority modes only (PARA_ARB_MODE 1 or 2): after this many consecutive
+  //   ties won by the preferred direction, the next tie goes to the other direction; 0 keeps a
+  //   fixed priority.
+  // Parameter values: 0 to 255; default is 0.
+  // Parameter unit: count
+  parameter logic [31:0] PARA_ARB_LIMIT = 0,
   // Parameter Description: implementation of the read data storage, 0 = array, 1 = macro wrapper.
   // Parameter values: 0 or 1; default is 0.
   // Parameter unit: none
@@ -344,7 +350,8 @@ module m_vlsit_axi2tlul_top #(
     .PARA_TL_AUSER_W (PARA_TL_AUSER_W),
     .PARA_NUM_RD     (PARA_NUM_RD),
     .PARA_NUM_WR     (PARA_NUM_WR),
-    .PARA_ARB_MODE   (PARA_ARB_MODE)
+    .PARA_ARB_MODE   (PARA_ARB_MODE),
+    .PARA_ARB_LIMIT  (PARA_ARB_LIMIT)
   ) u_arb (
     .i_clk_main    (i_clk_main),
     .i_rst_n_main  (i_rst_n_main),

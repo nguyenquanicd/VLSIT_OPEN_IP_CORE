@@ -14,6 +14,7 @@ import argparse, bisect, concurrent.futures, glob, json, os, re, shutil, subproc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 IP = os.path.abspath(os.path.join(HERE, '..', '..'))
+ENV = os.path.join(IP, 'verification', 'env')
 COMMON = os.path.abspath(os.path.join(IP, '..', '000_Common'))
 LOGS = os.path.join(IP, 'verification', 'sim', 'axi2tlul_logs')
 WSIM = os.path.join(IP, 'verification', 'sim', 'axi2tlul_waveforms')
@@ -36,9 +37,12 @@ CONFIGS = [
     ('base', {}),
     ('wide', {'DW': 256, 'AW': 40, 'IDW': 4, 'NRD': 32}),
     ('macro', {'DW': 64, 'NRD': 64, 'MACRO': 1}),
-    ('min', {'IDW': 1, 'SRCW': 3, 'NRD': 2, 'NWR': 2, 'NIDR': 1, 'NIDW': 1}),
+    ('min', {'IDW': 1, 'SRCW': 2, 'NRD': 2, 'NWR': 2, 'NIDR': 1, 'NIDW': 1}),
+    ('id2', {'IDW': 2, 'SRCW': 3, 'NRD': 4, 'NWR': 4, 'NIDR': 2, 'NIDW': 2}),
     ('rdprio', {'ARB': 1}),
     ('wrprio', {'ARB': 2}),
+    ('rdlim', {'ARB': 1, 'ARBLIM': 3}),
+    ('wrlim', {'ARB': 2, 'ARBLIM': 2}),
     ('dw1024', {'DW': 1024, 'NRD': 4, 'NWR': 4, 'NTX': 60}),
     ('slots128', {'NRD': 128, 'NWR': 128, 'SRCW': 9, 'NIDR': 8, 'NIDW': 8}),
 ]
@@ -57,7 +61,7 @@ def exe(name):
 
 def rtl_files(rtl_dir=None):
     rtl_dir = rtl_dir or os.path.join(IP, 'rtl')
-    names = [l.strip() for l in open(os.path.join(IP, 'rtl', 'filelist.f')) if l.strip() and not l.startswith('//')]
+    names = [l.strip() for l in open(os.path.join(IP, 'rtl', 'filelist.f')) if l.strip() and not l.startswith(('//', '#'))]
     files = [os.path.join(rtl_dir, n) for n in names]
     files += [os.path.join(COMMON, 'rtl_lib', 'm_vlsit_sfifo_ram_macro.sv'), os.path.join(COMMON, 'rtl_cells', 'VLSIT_CELL_SRAM_1W1R.sv')]
     return files
@@ -66,7 +70,7 @@ def rtl_files(rtl_dir=None):
 def compile_tb(out, params, rtl_dir=None):
     cmd = [exe('iverilog'), '-g2012', '-DVLSIT_SYNTHESIS', '-o', out]
     cmd += ['-Ptb_axi2tlul.%s=%s' % (k, v) for k, v in params.items()]
-    cmd += [os.path.join(HERE, 'tb_axi2tlul.sv'), os.path.join(HERE, 'axi2tlul_checks.sv')] + rtl_files(rtl_dir)
+    cmd += [os.path.join(ENV, 'tb_axi2tlul.sv'), os.path.join(HERE, 'axi2tlul_checks.sv')] + rtl_files(rtl_dir)
     r = subprocess.run(cmd, capture_output=True, text=True, env=env())
     if r.returncode:
         sys.exit('COMPILE FAILED\n' + r.stdout + r.stderr)
@@ -342,8 +346,11 @@ MUTANTS = [
     ('d_ready_late', 'm_vlsit_axi2tlul_rsp_dec.sv', "      reg_ready <= 1'b1;", "      reg_ready <= i_tl_d_valid;"),
     ('src_direction_lost', 'm_vlsit_axi2tlul_arb.sv', "assign w_wr_src  = ($bits(w_wr_src)'(1) << LPARA_SLOT_W) | $bits(w_wr_src)'(i_wr_slot);", "assign w_wr_src  = $bits(w_wr_src)'(i_wr_slot);"),
     ('instr_type_inverted', 'm_vlsit_axi2tlul_arb.sv', "w_rd_user[LPARA_USER_LOW_W-1:0] = {(i_rd_instr ? LPARA_MUBI_TRUE[3:0] : LPARA_MUBI_FALSE[3:0]),", "w_rd_user[LPARA_USER_LOW_W-1:0] = {(i_rd_instr ? LPARA_MUBI_FALSE[3:0] : LPARA_MUBI_TRUE[3:0]),"),
-    ('read_priority_ignored', 'm_vlsit_axi2tlul_arb.sv', "LPARA_MODE_RD_PRIO: w_pref_rd = 1'b1;", "LPARA_MODE_RD_PRIO: w_pref_rd = ~reg_prio_wr;"),
-    ('orphan_not_reported', 'm_vlsit_axi2tlul_rsp_dec.sv', "assign o_orphan      = i_tl_d_valid & (w_tag_bad | w_slot_orphan);", "assign o_orphan      = 1'b0;"),
+    ('read_priority_ignored', 'm_vlsit_axi2tlul_arb.sv', "LPARA_MODE_RD_PRIO: w_pref_rd = ~w_force_other;", "LPARA_MODE_RD_PRIO: w_pref_rd = ~reg_prio_wr;"),
+    ('arb_limit_ignored', 'm_vlsit_axi2tlul_arb.sv', "w_force_other = (PARA_ARB_LIMIT != 0) & (reg_lose == LPARA_LIM_W'(PARA_ARB_LIMIT));", "w_force_other = 1'b0;"),
+    ('rdata_error_forwarded', 'm_vlsit_axi2tlul_rd_rob.sv', "w_rdata_nxt  = i_cmp_err ? '0 : i_cmp_data;", "w_rdata_nxt  = i_cmp_data;"),
+    ('beat_not_gated', 'm_vlsit_axi2tlul_rsp_dec.sv', "assign w_beat = i_tl_d_valid & reg_ready;", "assign w_beat = i_tl_d_valid;"),
+    ('orphan_not_reported', 'm_vlsit_axi2tlul_rsp_dec.sv', "assign o_orphan      = w_beat & (w_tag_bad | w_slot_orphan);", "assign o_orphan      = 1'b0;"),
     ('evt_rd_wr_merged', 'm_vlsit_axi2tlul_evt.sv', "reg_axi_err_wr <= i_axi_err_wr;", "reg_axi_err_wr <= i_axi_err_wr | i_axi_err_rd;"),
     ('illegal_event_lost', 'm_vlsit_axi2tlul_wr_req.sv', "            w_aw_pop = 1'b1;\n            w_evt    = 1'b1;", "            w_aw_pop = 1'b1;"),
 ]
@@ -354,7 +361,7 @@ def run_mutants():
     tmp = tempfile.mkdtemp()
     lines = ['# Injected bugs (a copy of the RTL, the delivered RTL is untouched)', '', '| Bug | Result |', '|---|---|']
     caught = 0
-    cfg_for = {'read_priority_ignored': {'ARB': 1}}
+    cfg_for = {'read_priority_ignored': {'ARB': 1}, 'arb_limit_ignored': {'ARB': 1, 'ARBLIM': 3}}
     for name, fname, a, b in MUTANTS:
         d = os.path.join(tmp, name)
         shutil.copytree(os.path.join(IP, 'rtl'), d)

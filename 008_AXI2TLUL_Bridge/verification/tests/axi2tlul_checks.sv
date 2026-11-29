@@ -165,6 +165,11 @@ module axi2tlul_checks #(
     defn(71, "REL-12 one beat per cycle without bubble in a burst (REQ-PERF-003)");
     defn(74, "REL-15 arbitration order of simultaneous read and write requests (REQ-FUNC-013, 014)");
     defn(73, "REL-14 reset clears all work, outputs idle (REQ-RESET-001, 002)");
+    defn(79, "REL-20 RDATA is 0 on an SLVERR read beat, device error or illegal burst (REQ-ERR-001, DEC-022)");
+    defn(75, "REL-16 one orphan pulse for one beat presented in the first cycle after reset (REQ-RESET-003)");
+    defn(76, "REL-17 bursts of two IDs complete with right data and RID when the device answers in reverse order (REQ-FUNC-009, 010)");
+    defn(77, "REL-18 different IDs overtake with two ID contexts, are serialized with one (REQ-FUNC-009, 018, 019)");
+    defn(78, "REL-19 a burst of an ID without a free context waits without a request and then completes (REQ-FUNC-018)");
   end
 
   // ---------------- helper functions
