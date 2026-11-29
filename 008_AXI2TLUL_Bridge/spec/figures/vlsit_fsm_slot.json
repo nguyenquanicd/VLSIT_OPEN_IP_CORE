@@ -1,0 +1,80 @@
+{
+  "page_name": "FSM_SLOT",
+  "out_name": "vlsit_fsm_slot.drawio",
+  "function": "reorder slot",
+  "initial": "SLOT_FREE",
+  "reset": {
+    "signal": "i_rst_n_main",
+    "active_level": "low"
+  },
+  "state_pattern": "^SLOT_[A-Z0-9_]+$",
+  "states": [
+    {
+      "name": "SLOT_FREE",
+      "conditional_exit": false,
+      "hold_conditions": []
+    },
+    {
+      "name": "SLOT_ALLOCATED",
+      "conditional_exit": false,
+      "hold_conditions": []
+    },
+    {
+      "name": "SLOT_DONE",
+      "conditional_exit": false,
+      "hold_conditions": []
+    }
+  ],
+  "transitions": [
+    {
+      "src": "SLOT_FREE",
+      "dst": "SLOT_ALLOCATED",
+      "label": "request granted"
+    },
+    {
+      "src": "SLOT_FREE",
+      "dst": "SLOT_DONE",
+      "label": "error beat injected"
+    },
+    {
+      "src": "SLOT_ALLOCATED",
+      "dst": "SLOT_DONE",
+      "label": "response stored"
+    },
+    {
+      "src": "SLOT_ALLOCATED",
+      "dst": "SLOT_FREE",
+      "label": "response retired at once"
+    },
+    {
+      "src": "SLOT_DONE",
+      "dst": "SLOT_FREE",
+      "label": "stored slot retired"
+    }
+  ],
+  "condition_aliases": [
+    {
+      "label": "request granted",
+      "expression": "w_do_alloc & ~i_alloc_gen"
+    },
+    {
+      "label": "error beat injected",
+      "expression": "w_do_alloc & i_alloc_gen"
+    },
+    {
+      "label": "response stored",
+      "expression": "i_cmp_valid & w_cmp_pend & ~w_bypass"
+    },
+    {
+      "label": "response retired at once",
+      "expression": "w_bypass"
+    },
+    {
+      "label": "stored slot retired",
+      "expression": "w_fetch | w_q_vld"
+    }
+  ],
+  "layout": {
+    "margin": 160
+  }
+}

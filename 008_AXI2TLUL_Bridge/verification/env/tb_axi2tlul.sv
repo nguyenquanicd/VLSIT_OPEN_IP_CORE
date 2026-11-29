@@ -91,6 +91,7 @@ module tb_axi2tlul;
     .a_valid(a_valid), .a_ready(a_ready), .a_opcode(a_opcode), .a_param(a_param), .a_size(a_size), .a_src(a_src),
     .a_addr(a_addr), .a_mask(a_mask), .a_data(a_data), .a_user(a_user),
     .d_valid(d_valid), .d_ready(d_ready), .d_opcode(d_opcode), .d_src(d_src),
+    .evt_orphan(evt_orphan), .evt_bad(evt_bad), .evt_axi_err_rd(evt_axi_err_rd), .evt_axi_err_wr(evt_axi_err_wr),
     .mask_axi_illegal(mask_axi_illegal), .mask_wlast(mask_wlast), .mask_tl_resp(mask_tl_resp));
 
   integer errors = 0;

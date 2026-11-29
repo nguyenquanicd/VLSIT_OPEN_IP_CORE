@@ -17,7 +17,8 @@ README này dẫn tới các tài liệu đặc tả chính và giải thích ch
 ## Block diagrams and key figures / Sơ đồ khối và hình chính
 
 - [figures/vlsit_block_diagram.drawio](figures/vlsit_block_diagram.drawio) — Editable block or architecture diagram. / Sơ đồ khối hoặc kiến trúc có thể chỉnh sửa.
-- `figures/` contains 20 rendered SVG/PNG asset(s) and 19 waveform JSON/HTML source(s), when present. / `figures/` có 20 hình SVG/PNG đã render và 19 nguồn waveform JSON/HTML, nếu có.
+- `figures/` contains 26 rendered SVG files (19 waveforms `wf-001` to `wf-019`, 6 FSM figures `vlsit_fsm_*`, 1 block diagram) and 19 WaveJSON sources; each FSM figure has its JSON, draw.io source and layout report. / `figures/` có 26 file SVG (19 waveform `wf-001` đến `wf-019`, 6 hình FSM `vlsit_fsm_*`, 1 sơ đồ khối) và 19 nguồn WaveJSON; mỗi hình FSM có JSON, file draw.io và báo cáo layout.
+- Check a waveform SVG with the cell it was rendered with, for example `vlsit_waveform_svg.py check --cell 48 wf-001.json` (cells in section 12 of `review/axi2tlul_review_2026-11-29.md`). / Kiểm tra SVG waveform với đúng giá trị cell đã dùng khi render (xem mục 12 của báo cáo review).
 
 ## Other important directories / Thư mục quan trọng khác
 
