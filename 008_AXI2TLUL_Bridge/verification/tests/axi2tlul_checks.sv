@@ -54,6 +54,7 @@ module axi2tlul_checks #(
   input wire [DW-1:0]        a_data,
   input wire [17:0]          a_user,
   input wire                 d_valid, d_ready,
+  input wire                 evt_orphan, evt_bad, evt_axi_err_rd, evt_axi_err_wr,
   input wire [2:0]           d_opcode,
   input wire [SRCW-1:0]      d_src,
   // masks of the intentional violations of a stimulus rule
@@ -64,7 +65,7 @@ module axi2tlul_checks #(
   localparam SB = DW / 8;
   localparam BW = $clog2(SB);
   localparam SLOTW = (NRD > NWR) ? $clog2(NRD) : $clog2(NWR);
-  localparam NA = 80;
+  localparam NA = 84;
   localparam NID = (1 << IDW) < 256 ? (1 << IDW) : 256;
   localparam NSRC = 1024;
 
@@ -165,6 +166,7 @@ module axi2tlul_checks #(
     defn(71, "REL-12 one beat per cycle without bubble in a burst (REQ-PERF-003)");
     defn(74, "REL-15 arbitration order of simultaneous read and write requests (REQ-FUNC-013, 014)");
     defn(73, "REL-14 reset clears all work, outputs idle (REQ-RESET-001, 002)");
+    defn(80, "REL-21 status pulses: orphan and bad response never together, no pulse in reset (REQ-ERR-004, 005)");
     defn(79, "REL-20 RDATA is 0 on an SLVERR read beat, device error or illegal burst (REQ-ERR-001, DEC-022)");
     defn(75, "REL-16 one orphan pulse for one beat presented in the first cycle after reset (REQ-RESET-003)");
     defn(76, "REL-17 bursts of two IDs complete with right data and RID when the device answers in reverse order (REQ-FUNC-009, 010)");
@@ -407,4 +409,14 @@ module axi2tlul_checks #(
       end
     end
   endtask
+  // ---------------- status pulses (REQ-ERR-004, REQ-ERR-005): one channel-D beat gives at most one of the two
+  // pulses, because the pulses are registered one cycle after the beat and one beat is taken per cycle; the four
+  // pulses are low in reset
+  always @(posedge clk) begin : status_pulses
+    if (rst_n === 1'b1 && p_rst)
+      chk(80, 1'b1, !(evt_orphan === 1'b1 && evt_bad === 1'b1));
+    if (rst_n === 1'b0)
+      chk(80, 1'b1, (evt_orphan !== 1'b1) && (evt_bad !== 1'b1) && (evt_axi_err_rd !== 1'b1) && (evt_axi_err_wr !== 1'b1));
+  end
+
 endmodule

@@ -8,6 +8,7 @@ m_vlsit_axi2tlul_rd_rob.sv
 m_vlsit_axi2tlul_rsp_dec.sv
 m_vlsit_axi2tlul_skid.sv
 m_vlsit_axi2tlul_store.sv
+m_vlsit_axi2tlul_store_array.sv
 m_vlsit_axi2tlul_wr_req.sv
 m_vlsit_axi2tlul_wr_rob.sv
 m_vlsit_axi2tlul_top.sv

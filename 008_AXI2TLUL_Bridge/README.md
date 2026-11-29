@@ -4,7 +4,7 @@
 
 Bridge from AXI4 transactions to the TileLink-UL (TL-UL) protocol.
 
-**Status:** Inventory: 10 RTL source file(s), 1 specification/reference artifact(s), and 125 verification file(s) are present. Functional, lint, CDC/RDC, formal, and synthesis status was not rerun or re-certified by this directory reorganization.
+**Status (2026-11-29):** the specification (v0.1 draft) passes `vlsit_spec_tool.py check`. The RTL has 11 files: the VLSIT rule check passes with no warning, and Verilator `-Wall` lint gives no warning in three configurations. The simulation regression passes for 11 configurations with 3 seeds each, the 19 waveform scenarios match the figures of the specification, and 20 of 20 injected bugs are caught. Not run: formal proof, STA, synthesis, coverage; clock-domain and reset-domain crossing checks do not apply (one clock, one reset). Review report: `review/axi2tlul_review_2026-11-29.md`.
 
 ## Standard directory structure
 
@@ -14,7 +14,7 @@ Bridge from AXI4 transactions to the TileLink-UL (TL-UL) protocol.
 ├── LICENSE               Usage terms and retained upstream notices
 ├── spec/
 │   ├── README.md          Index of key specifications, registers, and figures
-│   └── spec/figures/           Block diagrams, waveforms, and specification figures
+│   └── figures/           Block diagrams, waveforms, and specification figures
 ├── rtl/                   Active synthesizable RTL; the sole filelist is filelist.f
 ├── lint/                  Lint setup and retained lint evidence
 ├── cdc/                   Clock-domain-crossing analysis and reports
@@ -40,7 +40,7 @@ Bridge from AXI4 transactions to the TileLink-UL (TL-UL) protocol.
 
 Bridge from AXI4 transactions to the TileLink-UL (TL-UL) protocol.
 
-**Trạng thái:** Inventory: 10 RTL source file(s), 1 specification/reference artifact(s), and 125 verification file(s) are present. Functional, lint, CDC/RDC, formal, and synthesis status was not rerun or re-certified by this directory reorganization.
+**Trạng thái (2026-11-29):** đặc tả (bản nháp v0.1) qua `vlsit_spec_tool.py check`. RTL có 11 file: rule check VLSIT không có cảnh báo, lint Verilator `-Wall` không có cảnh báo ở ba cấu hình. Regression mô phỏng pass 11 cấu hình, mỗi cấu hình 3 seed; 19 waveform scenario khớp hình của đặc tả; bắt được 20 trên 20 lỗi cài vào. Chưa chạy: formal, STA, synthesis, coverage; kiểm tra crossing clock và reset không áp dụng (một clock, một reset). Báo cáo review: `review/axi2tlul_review_2026-11-29.md`.
 
 ## Cấu trúc thư mục chuẩn
 
@@ -50,7 +50,7 @@ Bridge from AXI4 transactions to the TileLink-UL (TL-UL) protocol.
 ├── LICENSE               Điều khoản sử dụng và thông báo nguồn
 ├── spec/
 │   ├── README.md          Chỉ mục đặc tả, thanh ghi và hình vẽ chính
-│   └── spec/figures/           Sơ đồ khối, waveform và hình của đặc tả
+│   └── figures/           Sơ đồ khối, waveform và hình của đặc tả
 ├── rtl/                   RTL tổng hợp được; filelist duy nhất là filelist.f
 ├── lint/                  Cấu hình lint và bằng chứng lint
 ├── cdc/                   Phân tích và báo cáo crossing clock domain
@@ -75,9 +75,11 @@ Specification of a high-performance, low-latency bridge from AMBA AXI4 (Subordin
 
 | Item | File |
 |---|---|
-| Design specification (22 sections, REQ-xxx, 19 waveforms) | `AXI2TLUL_Bridge_Design_Specification.md` |
+| Design specification (22 sections, REQ-xxx, 19 waveforms, 6 FSMs) | `spec/AXI2TLUL_Bridge_Design_Specification.md` |
 | Block diagram (draw.io, SVG, diagram spec) | `spec/figures/vlsit_block_diagram.*` |
-| Waveforms (WaveJSON and SVG) | `spec/figures/wf-001` to `spec/figures/wf-018` |
+| Waveforms (WaveJSON and SVG), FSM figures | `spec/figures/wf-001` to `spec/figures/wf-019`, `spec/figures/vlsit_fsm_*` |
 | Reference IP research log and OpenTitan source files with checksums | `research/` |
+| Verification guide (testbench, runner, configurations) | `verification/docs/verification_guide.md` |
+| Review report of 2026-11-29 | `review/axi2tlul_review_2026-11-29.md` |
 
-**Status:** Inventory: 10 RTL source file(s), 1 specification/reference artifact(s), and 128 verification file(s) are present. Functional, lint, clock-domain crossing, reset-domain crossing, formal, and synthesis status was not rerun or re-certified by this directory reorganization.
+**Status (2026-11-29):** the specification (v0.1 draft) passes `vlsit_spec_tool.py check`. The RTL has 11 files: the VLSIT rule check passes with no warning, and Verilator `-Wall` lint gives no warning in three configurations. The simulation regression passes for 11 configurations with 3 seeds each, the 19 waveform scenarios match the figures of the specification, and 20 of 20 injected bugs are caught. Not run: formal proof, STA, synthesis, coverage; clock-domain and reset-domain crossing checks do not apply (one clock, one reset). Review report: `review/axi2tlul_review_2026-11-29.md`.

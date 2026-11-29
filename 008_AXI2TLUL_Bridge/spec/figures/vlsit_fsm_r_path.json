@@ -1,0 +1,48 @@
+{
+ "page_name": "FSM_R_PATH",
+ "out_name": "vlsit_fsm_r_path.drawio",
+ "function": "R path",
+ "initial": "RPATH_IDLE",
+ "reset": {
+  "signal": "i_rst_n_main",
+  "active_level": "low"
+ },
+ "state_pattern": "^RPATH_[A-Z0-9_]+$",
+ "states": [
+  {
+   "name": "RPATH_IDLE",
+   "conditional_exit": false,
+   "hold_conditions": []
+  },
+  {
+   "name": "RPATH_BURST",
+   "conditional_exit": false,
+   "hold_conditions": []
+  }
+ ],
+ "transitions": [
+  {
+   "src": "RPATH_IDLE",
+   "dst": "RPATH_BURST",
+   "label": "first beat of a multi-beat burst"
+  },
+  {
+   "src": "RPATH_BURST",
+   "dst": "RPATH_IDLE",
+   "label": "last beat of the burst"
+  }
+ ],
+ "condition_aliases": [
+  {
+   "label": "first beat of a multi-beat burst",
+   "expression": "w_retire & ~reg_last[w_ret_slot]"
+  },
+  {
+   "label": "last beat of the burst",
+   "expression": "w_retire & reg_last[w_ret_slot]"
+  }
+ ],
+ "layout": {
+  "margin": 160
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "page_name": "FSM_ID_CTX",
+ "out_name": "vlsit_fsm_id_ctx.drawio",
+ "function": "ID context",
+ "initial": "CTX_FREE",
+ "reset": {
+  "signal": "i_rst_n_main",
+  "active_level": "low"
+ },
+ "state_pattern": "^CTX_[A-Z0-9_]+$",
+ "states": [
+  {
+   "name": "CTX_FREE",
+   "conditional_exit": false,
+   "hold_conditions": []
+  },
+  {
+   "name": "CTX_ACTIVE",
+   "conditional_exit": false,
+   "hold_conditions": []
+  }
+ ],
+ "transitions": [
+  {
+   "src": "CTX_FREE",
+   "dst": "CTX_ACTIVE",
+   "label": "new ID takes the context"
+  },
+  {
+   "src": "CTX_ACTIVE",
+   "dst": "CTX_FREE",
+   "label": "queue empty not pinned"
+  }
+ ],
+ "condition_aliases": [
+  {
+   "label": "new ID takes the context",
+   "expression": "w_do_alloc & ~(|w_ctx_hit) & w_ctx_free_oh[ctx]"
+  },
+  {
+   "label": "queue empty not pinned",
+   "expression": "(reg_ctx_empty[ctx] | (w_retire & w_ret_ctx[ctx] & (reg_ctx_head[ctx] == reg_ctx_tail[ctx]))) & ~(w_do_alloc & w_ctx_hit[ctx]) & ~(i_pin_valid & (reg_ctx_id[ctx] == i_pin_id))"
+  }
+ ],
+ "layout": {
+  "margin": 160
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "page_name": "FSM_OUT_REG",
+ "out_name": "vlsit_fsm_out_reg.drawio",
+ "function": "output register (A, R, B)",
+ "initial": "VREG_EMPTY",
+ "reset": {
+  "signal": "i_rst_n_main",
+  "active_level": "low"
+ },
+ "state_pattern": "^VREG_[A-Z0-9_]+$",
+ "states": [
+  {
+   "name": "VREG_EMPTY",
+   "conditional_exit": false,
+   "hold_conditions": []
+  },
+  {
+   "name": "VREG_FULL",
+   "conditional_exit": false,
+   "hold_conditions": []
+  }
+ ],
+ "transitions": [
+  {
+   "src": "VREG_EMPTY",
+   "dst": "VREG_FULL",
+   "label": "beat loaded"
+  },
+  {
+   "src": "VREG_FULL",
+   "dst": "VREG_EMPTY",
+   "label": "beat taken nothing to load"
+  }
+ ],
+ "condition_aliases": [
+  {
+   "label": "beat loaded",
+   "expression": "w_load"
+  },
+  {
+   "label": "beat taken nothing to load",
+   "expression": "w_taken & ~w_load"
+  }
+ ],
+ "layout": {
+  "margin": 160
+ }
+}
