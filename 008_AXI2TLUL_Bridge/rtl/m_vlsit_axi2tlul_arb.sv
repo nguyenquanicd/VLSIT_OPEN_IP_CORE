@@ -42,6 +42,13 @@ module m_vlsit_axi2tlul_arb #(
   // Parameter values: 0 = round-robin, 1 = read priority, 2 = write priority; default is 0.
   // Parameter unit: none
   parameter logic [31:0] PARA_ARB_MODE = 0,
+  // Parameter Description: priority modes only (PARA_ARB_MODE 1 or 2): after this many consecutive
+  //   ties won by the preferred direction, the next tie goes to the other direction; 0 keeps a
+  //   fixed priority.
+  // Parameter values: 0 to 255; default is 0.
+  // Parameter unit: count
+  parameter logic [31:0] PARA_ARB_LIMIT = 0,
+  localparam logic [31:0] LPARA_LIM_W = (PARA_ARB_LIMIT > 1) ? $clog2(PARA_ARB_LIMIT + 1) : 1,
   localparam logic [31:0] LPARA_STRB_W = PARA_DATA_W / 8,
   localparam logic [31:0] LPARA_SIZE_W = $clog2($clog2(PARA_DATA_W / 8) + 1),
   localparam logic [31:0] LPARA_RD_IDX_W = $clog2(PARA_NUM_RD),
@@ -103,6 +110,10 @@ module m_vlsit_axi2tlul_arb #(
   logic [PARA_DATA_W-1:0]     reg_a_data;
   logic [PARA_TL_AUSER_W-1:0] reg_a_user;
   logic                       reg_prio_wr;
+  logic [LPARA_LIM_W-1:0]     reg_lose;
+  logic [LPARA_LIM_W-1:0]     w_lose_nxt;
+  logic                       w_tie;
+  logic                       w_force_other;
   logic                       w_a_free;
   logic                       w_pref_rd;
   logic                       w_gnt_rd;
@@ -151,19 +162,39 @@ module m_vlsit_axi2tlul_arb #(
   end
 
   // Grant: the A register can take a request when it is empty or when the device takes its request
-  // in this cycle. With both requests present the mode decides; in round-robin mode the direction
-  // that was not granted last wins, and the first tie after reset goes to the read request.
+  // in this cycle. With both requests present (a tie) the mode decides. Round-robin mode is a
+  // least-recently-granted order of the two directions: the direction that was not granted last
+  // wins, and the first tie after reset goes to the read request, so a direction waits for at most
+  // one grant of the other one. In a priority mode the preferred direction wins every tie, except
+  // that with PARA_ARB_LIMIT = N > 0 the next tie goes to the other direction after N consecutive
+  // ties won by the preferred direction (the other direction waits for at most N grants).
   always_comb begin : p_com_gnt
-    w_a_free  = ~reg_a_valid | i_tl_a_ready;
-    w_pref_rd = ~reg_prio_wr;
+    w_a_free      = ~reg_a_valid | i_tl_a_ready;
+    w_tie         = w_a_free & i_rd_valid & i_wr_valid;
+    w_force_other = (PARA_ARB_LIMIT != 0) & (reg_lose == LPARA_LIM_W'(PARA_ARB_LIMIT));
+    w_pref_rd     = ~reg_prio_wr;
     case (PARA_ARB_MODE)
       LPARA_MODE_RR:      w_pref_rd = ~reg_prio_wr;
-      LPARA_MODE_RD_PRIO: w_pref_rd = 1'b1;
-      LPARA_MODE_WR_PRIO: w_pref_rd = 1'b0;
+      LPARA_MODE_RD_PRIO: w_pref_rd = ~w_force_other;
+      LPARA_MODE_WR_PRIO: w_pref_rd = w_force_other;
       default:            w_pref_rd = ~reg_prio_wr;
     endcase
     w_gnt_rd = w_a_free & i_rd_valid & (~i_wr_valid | w_pref_rd);
     w_gnt_wr = w_a_free & i_wr_valid & (~i_rd_valid | ~w_pref_rd);
+  end
+
+  // Count of ties lost by the non-preferred direction since its last grant (priority modes with a
+  // limit only): a grant of the non-preferred direction clears it, a tie won by the preferred
+  // direction counts. It never exceeds PARA_ARB_LIMIT because at that value the tie goes the other
+  // way.
+  always_comb begin : p_com_lose
+    w_lose_nxt = reg_lose;
+    if (PARA_ARB_LIMIT != 0) begin
+      if (((PARA_ARB_MODE == LPARA_MODE_RD_PRIO) & w_gnt_wr) | ((PARA_ARB_MODE == LPARA_MODE_WR_PRIO) & w_gnt_rd))
+        w_lose_nxt = '0;
+      else if (w_tie & ((PARA_ARB_MODE == LPARA_MODE_RD_PRIO) | (PARA_ARB_MODE == LPARA_MODE_WR_PRIO)))
+        w_lose_nxt = reg_lose + LPARA_LIM_W'(1);
+    end
   end
 
   // Channel A register next state: it keeps the request until the device accepts it and loads the
@@ -211,6 +242,7 @@ module m_vlsit_axi2tlul_arb #(
       reg_a_data   <= '0;
       reg_a_user   <= '0;
       reg_prio_wr  <= 1'b0;
+      reg_lose     <= '0;
     end else begin
       reg_a_valid  <= w_a_valid_nxt;
       reg_a_opcode <= w_a_opcode_nxt;
@@ -220,6 +252,7 @@ module m_vlsit_axi2tlul_arb #(
       reg_a_mask   <= w_a_mask_nxt;
       reg_a_data   <= w_a_data_nxt;
       reg_a_user   <= w_a_user_nxt;
+      reg_lose     <= w_lose_nxt;
       if (w_gnt_rd | w_gnt_wr)
         reg_prio_wr <= w_gnt_rd;
     end

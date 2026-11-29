@@ -19,14 +19,17 @@ VVP      ?= vvp
 FLIST    := rtl/filelist.f
 TOP      := m_vlsit_axi2tlul_top
 TB_TOP   := tb_axi2tlul
-TB_SRCS  := ../verification/env/verificationtb_axi2tlul.sv
+TB_SRCS  := ../verification/env/tb_axi2tlul.sv ../verification/tests/axi2tlul_checks.sv
+RUN_DIR  := verification/sim/make_verify
+RUNNER   := verification/tests/vlsit_run_sim.py
 
-.PHONY: help lint rule verify
+.PHONY: help lint rule verify regress
 
 help:
 	@echo "make lint    - Verilator lint of $(FLIST)"
 	@echo "make rule    - VLSIT RTL rule check (v2)"
-	@echo "make verify  - compile + run the testbench (iverilog)"
+	@echo "make verify  - compile + run the testbench, base configuration (iverilog)"
+	@echo "make regress - regression of 8 configurations x 3 seeds (runner)"
 
 lint:
 	$(PY) $(SKILL)/vlsit_lint_rtl.py lint $(FLIST) --top $(TOP) --tool verilator
@@ -35,6 +38,9 @@ rule:
 	$(PY) $(SKILL)/vlsit_rtl_check.py check rtl
 
 verify:
-	@mkdir -p build
-	cd rtl && $(IVERILOG) -g2012 -s $(TB_TOP) -o ../build/sim.vvp -f filelist.f $(TB_SRCS)
-	$(VVP) build/sim.vvp
+	@mkdir -p $(RUN_DIR)
+	cd rtl && $(IVERILOG) -g2012 -DVLSIT_SYNTHESIS -s $(TB_TOP) -o ../$(RUN_DIR)/sim.vvp -f filelist.f $(TB_SRCS)
+	$(VVP) $(RUN_DIR)/sim.vvp | tee $(RUN_DIR)/verify.log | tail -5
+
+regress:
+	$(PY) $(RUNNER) regress --seeds 1,2,3

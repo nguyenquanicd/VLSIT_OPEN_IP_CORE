@@ -13,7 +13,7 @@
 // FAIL line, and a non-zero exit status ($fatal) on failure.
 //------------------------------------------------------------------------------
 module tb_axi2tlul;
-  parameter DW = 32, AW = 32, IDW = 4, NRD = 16, NWR = 16, NIDR = 4, NIDW = 4, SRCW = 8, ARB = 0, MACRO = 0;
+  parameter DW = 32, AW = 32, IDW = 4, NRD = 16, NWR = 16, NIDR = 4, NIDW = 4, SRCW = 8, ARB = 0, ARBLIM = 0, MACRO = 0;
   parameter NTX = 120;
   localparam SB = DW / 8;
   localparam BW = $clog2(SB);
@@ -64,7 +64,7 @@ module tb_axi2tlul;
 
   m_vlsit_axi2tlul_top #(.PARA_DATA_W(DW), .PARA_ADDR_W(AW), .PARA_AXI_ID_W(IDW), .PARA_TL_SRC_W(SRCW),
     .PARA_TL_AUSER_W(18), .PARA_TL_DUSER_W(14), .PARA_TL_SINK_W(1), .PARA_NUM_RD(NRD), .PARA_NUM_WR(NWR),
-    .PARA_NUM_ID_RD(NIDR), .PARA_NUM_ID_WR(NIDW), .PARA_ARB_MODE(ARB), .PARA_STORE_MACRO(MACRO)) dut (
+    .PARA_NUM_ID_RD(NIDR), .PARA_NUM_ID_WR(NIDW), .PARA_ARB_MODE(ARB), .PARA_ARB_LIMIT(ARBLIM), .PARA_STORE_MACRO(MACRO)) dut (
     .i_clk_main(clk), .i_rst_n_main(rst_n),
     .i_axi_awvalid(awvalid), .o_axi_awready(awready), .i_axi_awid(awid), .i_axi_awaddr(awaddr), .i_axi_awlen(awlen),
     .i_axi_awsize(awsize), .i_axi_awburst(awburst), .i_axi_awlock(1'b0), .i_axi_awcache(4'd0), .i_axi_awprot(awprot),
@@ -331,6 +331,7 @@ module tb_axi2tlul;
       lo = lane_lo(ba, r_size[rd_cur_tx], r_burst[rd_cur_tx], rd_cur_beat); hi = lane_hi(ba, r_size[rd_cur_tx]);
       beat_e = !r_ill[rd_cur_tx] && beat_err(ba);
       chk_i.chk(64, beat_e | r_ill[rd_cur_tx], rresp === 2'b10);
+      chk_i.chk(79, beat_e | r_ill[rd_cur_tx], rdata === {DW{1'b0}});
       if (!beat_e && !r_ill[rd_cur_tx]) begin
         if (rresp !== 2'b00) fail("RRESP not OKAY");
         for (i = lo; i <= hi; i = i + 1)
@@ -394,6 +395,10 @@ module tb_axi2tlul;
   reg q_used [0:63];
   integer q_i;
   reg dev_flip_op = 0;
+  // directed-test knobs of the device: pause stops all responses, rev answers the newest request first
+  reg dev_pause = 0, dev_rev = 0;
+  integer q_seq [0:63];
+  integer seq_ctr = 0;
   reg inj_v = 0;
   reg [2:0] inj_op = 0;
   reg [SRCW-1:0] inj_src = 0;
@@ -426,6 +431,7 @@ module tb_axi2tlul;
       q_err[slot] = e; q_src[slot] = a_src;
       q_time[slot] = cycle + 1 + (kn_ideal ? 0 : ($urandom(seed) % (kn_dmx + 1)));
       q_used[slot] = 1;
+      q_seq[slot] = seq_ctr; seq_ctr = seq_ctr + 1;
     end
   end
   integer d_taken = 0;
@@ -438,10 +444,12 @@ module tb_axi2tlul;
       pick = -1; cnt = 0;
       for (i = 0; i < 64; i = i + 1)
         if (q_used[i] && q_time[i] <= cycle) begin
-          if (kn_reorder && ($urandom(seed) % (cnt + 1) == 0)) pick = i;
+          if (dev_rev) begin if (pick < 0 || q_seq[i] > q_seq[pick]) pick = i; end
+          else if (kn_reorder && ($urandom(seed) % (cnt + 1) == 0)) pick = i;
           else if (!kn_reorder && pick < 0) pick = i;
           cnt = cnt + 1;
         end
+      if (dev_pause) pick = -1;
       d_valid <= 0; d_err <= 0; d_opcode <= 'x; d_src <= 'x; d_data <= 'x;
       if (inj_v) begin
         d_valid <= 1; d_opcode <= inj_op; d_src <= inj_src; d_data <= {DW{1'b1}}; inj_v = 0;
@@ -696,6 +704,97 @@ module tb_axi2tlul;
     end
   endtask
 
+
+  // one single-beat read of the directed tests (AXI4 read, 4 bytes, INCR); the handshake ends the task
+  task rd1(input [IDW-1:0] id, input [AW-1:0] a);
+    begin
+      arvalid <= 1; arid <= id; araddr <= a; arlen <= 0; arsize <= 2; arburst <= 1; arprot <= 0;
+      @(posedge clk); while (!arready) @(posedge clk);
+      arvalid <= 0;
+    end
+  endtask
+
+  // R beat monitor of the directed tests: order of the RIDs and the data of every beat
+  integer dm_n = 0, dm_mask = 0, dm_first = -1, dm_bad = 0, dm_req = 0;
+  reg [AW-1:0] dm_addr [0:15];
+  reg dm_on = 0;
+  always @(posedge clk) if (dm_on && rst_n && rvalid && rready) begin : dmon
+    integer i, lo, hi;
+    if (dm_n == 0) dm_first = rid;
+    if (dm_mask & (1 << rid)) dm_bad = dm_bad + 1;
+    dm_mask = dm_mask | (1 << rid);
+    lo = lane_lo(dm_addr[rid], 2, 1, 0); hi = lane_hi(dm_addr[rid], 2);
+    for (i = lo; i <= hi; i = i + 1)
+      if (rdata[i*8 +: 8] !== pat((dm_addr[rid] / SB) * SB + i)) dm_bad = dm_bad + 1;
+    if (rresp !== 2'b00 || rlast !== 1'b1) dm_bad = dm_bad + 1;
+    dm_n = dm_n + 1;
+  end
+  always @(posedge clk) if (dm_on && rst_n && a_valid && a_ready) dm_req = dm_req + 1;
+
+  // two reads of different IDs, the device answers the newest request first (REQ-FUNC-009, 010, 018, 019): with two
+  // ID contexts the second ID overtakes, with one context the IDs are serialized and the order is kept
+  task id_overtake;
+    reg ok_data, ok_order;
+    begin
+      dm_n = 0; dm_mask = 0; dm_first = -1; dm_bad = 0; dm_req = 0;
+      dm_addr[0] = 20'h400; dm_addr[1] = 20'h500;
+      dev_pause = 1; dev_rev = 1; dm_on = 1;
+      @(posedge clk); rd1(0, dm_addr[0]); rd1(1, dm_addr[1]);
+      idle_wait(12);
+      dev_pause = 0;
+      idle_wait(40);
+      ok_data = (dm_n == 2) && (dm_mask == 3) && (dm_bad == 0);
+      ok_order = (NIDR >= 2) ? (dm_first == 1) : (dm_first == 0);
+      chk_i.chk(76, 1'b1, ok_data);
+      chk_i.chk(77, 1'b1, ok_order);
+      if (!(ok_data && ok_order)) $display("  id overtake: beats %0d mask %0d first %0d bad %0d requests %0d", dm_n, dm_mask, dm_first, dm_bad, dm_req);
+      dm_on = 0; dev_rev = 0; idle_wait(6);
+    end
+  endtask
+
+  // NIDR + 1 reads of different IDs while the device is paused: only NIDR requests reach the device, the last burst
+  // waits at the request engine (REQ-FUNC-018); after the release every burst completes
+  task ctx_exhaust;
+    integer k, req_paused;
+    reg ok;
+    begin
+      dm_n = 0; dm_mask = 0; dm_first = -1; dm_bad = 0; dm_req = 0;
+      for (k = 0; k <= NIDR; k = k + 1) dm_addr[k] = 20'h800 + 20'h40 * k;
+      dev_pause = 1; dev_rev = 0; dm_on = 1;
+      @(posedge clk);
+      for (k = 0; k <= NIDR; k = k + 1) rd1(k, dm_addr[k]);
+      idle_wait(20);
+      req_paused = dm_req;
+      dev_pause = 0;
+      idle_wait(60 + 4 * NIDR);
+      ok = (req_paused == NIDR) && (dm_n == NIDR + 1) && (dm_mask == ((1 << (NIDR + 1)) - 1)) && (dm_bad == 0);
+      chk_i.chk(78, 1'b1, ok);
+      if (!ok) $display("  context exhaustion: requests while paused %0d (expected %0d), beats %0d, mask %0h, bad %0d", req_paused, NIDR, dm_n, dm_mask, dm_bad);
+      dm_on = 0; idle_wait(6);
+    end
+  endtask
+
+  // a channel-D beat presented in the first cycle after the release of the reset (d_ready is still 0) is accepted one
+  // cycle later and gives one orphan pulse, not two (REQ-RESET-003)
+  task cycle1_beat;
+    integer k;
+    begin
+      mask_tl_resp = 1; pulse_cnt = 0;
+      @(negedge clk); rst_n = 0; arvalid <= 0; awvalid <= 0; wvalid <= 0; wlast <= 0;
+      repeat (3) @(posedge clk);
+      @(negedge clk); inj_v = 1; inj_op = 3'd1; inj_src = 1;
+      @(posedge clk); rst_n <= 1;
+      for (k = 0; k < 20; k = k + 1) begin
+        @(posedge clk);
+        if (evt_orphan) pulse_cnt = pulse_cnt + 1;
+      end
+      chk_i.chk(75, 1'b1, (pulse_cnt == 1) && (rvalid === 1'b0) && (bvalid === 1'b0));
+      if (pulse_cnt != 1) $display("  cycle-1 beat: %0d orphan pulses (expected 1)", pulse_cnt);
+      mask_tl_resp = 0;
+      idle_wait(6);
+    end
+  endtask
+
   // arbitration order of simultaneous read and write requests (REQ-FUNC-013, REQ-FUNC-014)
   task arb_order;
     integer k, n, ok;
@@ -732,12 +831,25 @@ module tb_axi2tlul;
         end
       join
       // ops[i] = 1 for a Get request: expected order of the 16 requests per mode
+      // expected order from the specification: mode 0 alternates, starting with the read request; mode 1 (2) grants the
+      // read (write) request in every tie, except that with ARBLIM = N > 0 every (N+1)th tie goes to the other direction
       ok = 1;
-      case (ARB)
-        0: for (k = 0; k < 16; k = k + 1) if (ops[k] !== ((k % 2) == 0)) ok = 0;
-        1: for (k = 0; k < 16; k = k + 1) if (ops[k] !== (k < 8)) ok = 0;
-        default: for (k = 0; k < 16; k = k + 1) if (ops[k] !== (k >= 8)) ok = 0;
-      endcase
+      begin : arb_model
+        integer nr, nw, lose;
+        reg exp_rd, pref_rd;
+        nr = 8; nw = 8; lose = 0;
+        for (k = 0; k < 16; k = k + 1) begin
+          if (nr > 0 && nw > 0) begin
+            pref_rd = (ARB == 1);
+            if (ARB == 0) exp_rd = ((k % 2) == 0);
+            else if (ARBLIM != 0 && lose >= ARBLIM) exp_rd = !pref_rd;
+            else exp_rd = pref_rd;
+            if (ARB != 0 && ARBLIM != 0) lose = (exp_rd == pref_rd) ? lose + 1 : 0;
+          end else exp_rd = (nr > 0);
+          if (exp_rd) nr = nr - 1; else nw = nw - 1;
+          if (ops[k] !== exp_rd) ok = 0;
+        end
+      end
       chk_i.chk(74, 1'b1, ok == 1 && n == 16);
       if (!(ok == 1 && n == 16)) $display("  arbitration order: %b (n=%0d)", ops[15:0], n);
     end
@@ -871,6 +983,10 @@ module tb_axi2tlul;
       // phase 3: injected faults of the TL-UL device (REQ-ERR-004, 005)
       wrong_opcode(0); wrong_opcode(1);
       orphan_resp; idle_wait(10);
+      // phase 3b: ID contexts and the first cycle after reset (REQ-FUNC-009, 018, 019, REQ-RESET-003)
+      id_overtake; idle_wait(6);
+      ctx_exhaust; idle_wait(6);
+      cycle1_beat; idle_wait(6);
       kn_ideal = 0; rb_free = 0;
       // phase 4: random batches
       kn_reorder = 1; kn_dmx = 4; kn_bpr = 3; kn_illegal = 0; kn_err = 0; kn_wlast = 0; kn_ids = 6;
