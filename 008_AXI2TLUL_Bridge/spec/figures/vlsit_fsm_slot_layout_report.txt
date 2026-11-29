@@ -1,0 +1,16 @@
+FSM: reorder slot
+STATES: 3, TRANSITIONS: 5
+GLOBAL CONTROLS: 0 (notation panel; exact guards in CONDITION_MAPPING)
+RESET ENTRY: 1, CONTINUATION ENTRIES: 0
+LAYOUT: retry-tb-snake-2-g260-r240
+CROSSINGS: 0
+CONNECTOR CONFLICTS: 0 (minimum clearance 50 px)
+LABEL CONFLICTS: 0
+MAX LABEL DISTANCE: 19.8 px (maximum 120 px)
+NODE HITS: 0
+BENDS: 8
+MINIMUM GAP: 242.5 px (minimum 240 px)
+TEXT FIT: PASS (worst fill ratio 0.88)
+DISTRIBUTION: PASS (3 x-centers, 2 y-centers)
+PAGE: 824 x 482 px
+RESULT: PASS

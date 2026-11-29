@@ -15,7 +15,6 @@ The layout follows the IP rules of `VLSIT_OPEN_IP_CORE/README.md`: sources in `e
 | `../sim/axi2tlul_waveforms/` | VCD-derived waveforms of the scenarios |
 | `waveform_compare.md` | Comparison of the simulated waveforms with the specification figures (written by `scenarios`) |
 | `../sim/make_verify/` | Output of `make verify` (compiled model and log) |
-| `../sim/sim*_legacy*.tar`, `../sim/sim*_root_build.tar` | Preserved archives of the earlier layout (`verification/logs`, `verification/waveforms_sim`, root `build/`) |
 
 ## Run
 

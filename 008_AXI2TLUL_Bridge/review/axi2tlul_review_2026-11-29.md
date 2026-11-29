@@ -123,3 +123,24 @@ V-2 and V-3 applied the same day: configuration `min` now uses `SRCW` 2, configu
 | S-2, S-4 | Done with the above because the new tests refer to them | Cycle definition in 7.3, CFG-ID2, CFG-RDLIM, CFG-WRLIM, CFG-MIN note |
 
 The wait bound of the priority modes is N grants of the preferred direction, counted over ties only: a tie needs both requests and a free A register. Not applied: S-9, S-10 (S-10 is already true in the runner), R-2, R-3, V-4, V-5.
+
+## 12. Specification update to the skill vlsit-asic-ip-microspec (2026-11-29)
+
+`vlsit_spec_tool.py check` went from 2 errors to PASS (0 errors, 22 sections).
+
+- R-057: `figures/vlsit_block_diagram.json` added beside the block diagram (copy of the generator spec; a rebuild of the diagram fails in the current tool version with `EXTERNAL NOT PLACED: AXB`, so the existing `.drawio` and `.svg` were kept).
+- R-068 to R-071: section 10.1 rewritten as six named FSMs (read and write request engines, output register, reorder slot, ID context, R path), each with figure, state table (entry, behavior, exit, outputs, hold) and transition table (trigger, exact condition, priority). The figures were built by `vlsit_fsm_diagram.py` from `figures/vlsit_fsm_*.json`: crossings 0, connector conflicts 0, label conflicts 0, node hits 0 for all six. DEC-024 records that hold loops are not drawn (deviation from FSM-005, the tool cannot close the geometry with them). The four lifecycle FSMs are flag-encoded in the RTL, and their state names are specification names. The two engine FSMs use the RTL names `ENUM_ST_*`.
+- R-074: the 19 waveform SVG files were rendered again with a wider cell so that every label fits. `vlsit_waveform_svg.py check` needs the same cell: `--cell 48` for wf-001, 003, 004, 005, 007, 008, 009, 010, 013, 017; `--cell 60` for wf-006, 012, 014, 015, 018, 019; `--cell 72` for wf-002, 011, 016. At the default cell of 36 the check still reports labels that do not fit. The WaveJSON sources are unchanged, so the 19 scenarios still compare against the same signals.
+- Not changed: RTL, verification, the other spec sections.
+
+## 13. Open items closed in the last round (2026-11-29)
+
+| Item | Result |
+|---|---|
+| R-2 lint warnings | The 14 UNUSEDSIGNAL warnings are removed with one waiver pair `verilator lint_off/lint_on UNUSEDSIGNAL` around the port list of `m_vlsit_axi2tlul_top` (the ignored inputs are listed in a comment). Verilator `-Wall` gives 0 warnings in the default, `PARA_STORE_MACRO` 1 and `PARA_ARB_LIMIT` 3 configurations. A per-port waiver and a sink module were tried: the first breaks rule FIL-06, the second adds a module. |
+| R-3 HIE-02 | `m_vlsit_axi2tlul_store` is now structural; the inferred array moved to the new leaf `m_vlsit_axi2tlul_store_array` (added to `rtl/filelist.f` and to the table of section 14.2). The VLSIT rule check passes with 0 warnings; `lint/rtl_rule_check_report.md` is regenerated. |
+| V-4 status pulses | New assertion REL-21 (`axi2tlul_checks.sv`): the orphan and bad-response pulses never occur together and all four pulses are low in reset. |
+| S-9 assumptions | New section 20.1 groups the open assumptions by risk with the recommended answer. |
+| F-8 documentation | `README.md` status and key-file table updated with measured results, `spec/figures` path typo fixed, `spec/README.md` counts updated. |
+
+Final run on the changed RTL: regress 11 configurations x 3 seeds 33 of 33 PASS, scenarios 19 of 19 MATCH, mutants 20 of 20 CAUGHT.

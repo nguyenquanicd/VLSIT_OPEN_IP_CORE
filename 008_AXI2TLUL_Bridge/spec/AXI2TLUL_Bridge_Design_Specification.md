@@ -478,21 +478,142 @@ The slot index in `a_source` is implementation-defined (DEC-020): the bridge giv
 
 ### 10.1 Modes and state transitions
 
-The IP has no operating modes. The state is held in the engines, the slot tables, and the output registers.
+The IP has no operating modes. Its sequencing is held in six state machines. The read and write request engines are explicit FSMs with an enumerated state register (`ENUM_ST_*`). The other four are lifecycles encoded by flag registers (valid, busy, pending, done, active) and not by an enumerated register; they are documented as FSMs because their flags fix the order of the responses, and their state names (`VREG_*`, `SLOT_*`, `CTX_*`, `RPATH_*`) are names given by this specification, not RTL identifiers. Every FSM runs on `i_clk_main` and is reset by the active-low asynchronous reset `i_rst_n_main` (Section 7.3); each figure draws that reset entry.
 
-| Mode/state | Entry condition | Behavior | Exit condition | Outputs / side effects |
-|---|---|---|---|---|
-| Read engine IDLE | Reset, or the last beat of a burst was issued | Waits for an AR beat (from the slice, or directly from the port when the slice is empty) | An AR beat is available | None |
-| Read engine BURST | A legal AR beat was taken | Issues one Get request per cycle when the arbiter grants and a read slot is free; updates address and remaining count | The last beat was granted | Get request, slot allocation |
-| Read engine ERROR | An illegal AR beat was taken | Allocates one error slot per cycle (as long as read slots are free) for `AxLEN`+1 beats | The last error slot was allocated | `o_evt_axi_err_rd` pulse at entry |
-| Write engine IDLE | Reset, or the last beat of a burst was issued | Waits for an AW beat | An AW beat is available | None |
-| Write engine BURST | A legal AW beat was taken | Pairs each W beat with the next beat address; issues one Put request per cycle when granted and a write slot is free | The last beat was granted | Put request, slot allocation |
-| Write engine DISCARD | An illegal AW beat was taken | Accepts and drops W beats until `AxLEN`+1 beats were counted, then allocates one error slot | The error slot was allocated | `o_evt_axi_err_wr` pulse at entry |
-| A register EMPTY / FULL | EMPTY: reset or `a_ready` took the request; FULL: a request was loaded | EMPTY accepts a new request; FULL holds it with stable payload; it accepts a new request in the same cycle in which `i_tl_a_ready` = 1 | Handshake | `o_tl_a_valid` = FULL |
-| Slot FREE / ALLOCATED / DONE | Allocation at grant (or error injection); DONE at the response (or at injection) | ALLOCATED waits for the response; DONE waits for retirement; slots of one ID retire in allocation order | Retirement frees the slot | R or B register is loaded at retirement |
-| ID context FREE / ACTIVE | ACTIVE: the first beat of a burst with an ID that has no context takes a free context; FREE: the last slot of the context retired | ACTIVE keeps the ID and the order of its slots; a burst whose ID has no context waits while no context is free | Last outstanding slot of the ID retired | None |
-| R path IDLE / BURST | BURST: a context whose oldest slot is done was chosen; IDLE: reset, or the beat with the last flag was loaded into the R register | BURST returns only beats of that context's current burst, waiting for a beat that is not yet done; IDLE chooses the next context | Beat with the last flag loaded | `o_axi_rvalid` |
-| R register, B register | Loaded at retirement | Valid until the handshake with `i_axi_rready` / `i_axi_bready`; accepts a new beat in the cycle of the handshake | Handshake | `o_axi_rvalid`, `o_axi_bvalid` |
+Each figure shows the state changes only. A state that stays in place while none of its exit conditions is true holds by default; this hold is described in the column "Hold behavior" and is not drawn as a loop (decision of the requester, 2026-11-29: the drawing tool cannot close the geometry rules with hold loops, so FSM drawing rule FSM-005 is not followed). The short transition labels are mapped to the exact RTL conditions in the tab CONDITION_MAPPING of the editable `.drawio` file and in the transition tables below.
+
+| FSM ID | FSM | Owning block | States | Instances | Figure |
+|---|---|---|---:|---|---|
+| FSM-001 | Read request engine | `u_rd_req` (`m_vlsit_axi2tlul_rd_req`) | 3 | 1 | `figures/vlsit_fsm_rd_engine.svg` |
+| FSM-002 | Write request engine | `u_wr_req` (`m_vlsit_axi2tlul_wr_req`) | 3 | 1 | `figures/vlsit_fsm_wr_engine.svg` |
+| FSM-003 | Output register (A, R, B) | `u_arb` (A register), `u_rd_rob` (R register), `u_wr_rob` (B register) | 2 | 3, one per register | `figures/vlsit_fsm_out_reg.svg` |
+| FSM-004 | Reorder slot | `u_rd_rob`, `u_wr_rob` | 3 | `PARA_NUM_RD` + `PARA_NUM_WR` | `figures/vlsit_fsm_slot.svg` |
+| FSM-005 | ID context | `u_rd_rob`, `u_wr_rob` | 2 | `PARA_NUM_ID_RD` + `PARA_NUM_ID_WR` | `figures/vlsit_fsm_id_ctx.svg` |
+| FSM-006 | R path | `u_rd_rob` | 2 | 1 | `figures/vlsit_fsm_r_path.svg` |
+
+#### FSM-001 Read request engine
+
+Purpose: turn each accepted AR burst into Get requests, or inject error beats for an illegal AR burst (REQ-ERR-003). Reset state: `ENUM_ST_IDLE`.
+
+<!-- FSM-DIAGRAM:read request engine -->
+![FSM state diagram of the read request engine](figures/vlsit_fsm_rd_engine.svg)
+
+*Figure 10-1. FSM-001, read request engine (draw.io source: figures/vlsit_fsm_rd_engine.drawio).*
+
+| Mode/state | Entry condition | Behavior | Exit condition | Outputs / side effects | Hold behavior |
+|---|---|---|---|---|---|
+| `ENUM_ST_IDLE` | Reset, or the last beat of a burst was issued, or the last error slot was allocated | Waits for an AR beat (from the slice, or directly from the port when the slice is empty). A legal burst presents its first Get request in the same cycle (cut-through) when the read slot table has min(burst beats, `PARA_NUM_RD`) free slots (REQ-FUNC-020) and the arbiter grants; an illegal burst is taken without a request | T-RD-1 or T-RD-2 | Get request and slot allocation of the first beat; `o_evt_axi_err_rd` pulse when an illegal burst is taken | Holds while no AR beat is present, or while a free slot or the grant is missing. A single-beat legal burst is issued and finished in this state without entering `ENUM_ST_BURST` |
+| `ENUM_ST_BURST` | The first beat of a legal burst with more beats was issued | Issues one Get request per cycle when the arbiter grants and a read slot is free; updates the address and the remaining count | T-RD-3 | Get request, slot allocation | Holds while the grant or a free slot is missing |
+| `ENUM_ST_ERR` | An illegal AR beat was taken | Allocates one error slot per cycle (RDATA 0, SLVERR, correct last flag) as long as read slots are free, for `AxLEN`+1 beats | T-RD-4 | Error slot allocation | Holds while no read slot is free |
+
+| Transition | From | To | Trigger | Exact condition | Priority |
+|---|---|---|---|---|---|
+| T-RD-1 | `ENUM_ST_IDLE` | `ENUM_ST_ERR` | An illegal AR beat is present | `i_ar_valid & w_illegal` | Evaluated first |
+| T-RD-2 | `ENUM_ST_IDLE` | `ENUM_ST_BURST` | The first beat of a legal burst was issued and beats remain | `w_alloc_en & ~w_cur_last` (T-RD-1 not taken) | After T-RD-1 |
+| T-RD-3 | `ENUM_ST_BURST` | `ENUM_ST_IDLE` | The last beat was issued | `w_alloc_en & w_cur_last` | Only exit |
+| T-RD-4 | `ENUM_ST_ERR` | `ENUM_ST_IDLE` | The last error slot was allocated | `w_alloc_en & w_cur_last` | Only exit |
+
+#### FSM-002 Write request engine
+
+Purpose: pair each AW burst with its W beats and issue Put requests, or discard the W beats of an illegal AW burst and return one error slot (REQ-ERR-003, REQ-ERR-006). Reset state: `ENUM_ST_IDLE`.
+
+<!-- FSM-DIAGRAM:write request engine -->
+![FSM state diagram of the write request engine](figures/vlsit_fsm_wr_engine.svg)
+
+*Figure 10-2. FSM-002, write request engine (draw.io source: figures/vlsit_fsm_wr_engine.drawio).*
+
+| Mode/state | Entry condition | Behavior | Exit condition | Outputs / side effects | Hold behavior |
+|---|---|---|---|---|---|
+| `ENUM_ST_IDLE` | Reset, or the last beat of a burst was issued, or the error slot was allocated | Waits for an AW beat. A legal burst presents its first Put request when an AW beat and a W beat are present, a write slot is free and the arbiter grants; an illegal burst is taken without a request | T-WR-1 or T-WR-2 | Put request and slot allocation of the first beat; `o_evt_axi_err_wr` pulse when an illegal burst is taken | Holds while no AW beat is present, or while the W beat, a free slot or the grant is missing. A single-beat legal burst is issued and finished in this state |
+| `ENUM_ST_BURST` | The first beat of a legal burst with more beats was issued | Pairs each W beat with the next beat address; issues one Put request per W beat when the arbiter grants and a write slot is free | T-WR-3 | Put request, slot allocation; `o_evt_axi_err_wr` pulse when `WLAST` does not match the burst length | Holds while the W beat, the grant or a free slot is missing |
+| `ENUM_ST_DISC` | An illegal AW beat was taken | Accepts and drops one W beat per cycle; with the beat counted as the last one, allocates one error slot (needs a free write slot) | T-WR-4 | W beats consumed, error slot allocation | Holds while no W beat is present, or at the last beat while no write slot is free |
+
+| Transition | From | To | Trigger | Exact condition | Priority |
+|---|---|---|---|---|---|
+| T-WR-1 | `ENUM_ST_IDLE` | `ENUM_ST_DISC` | An illegal AW beat is present | `i_aw_valid & w_illegal` | Evaluated first |
+| T-WR-2 | `ENUM_ST_IDLE` | `ENUM_ST_BURST` | The first beat of a legal burst was issued and beats remain | `w_alloc_en & ~w_cur_last` (T-WR-1 not taken) | After T-WR-1 |
+| T-WR-3 | `ENUM_ST_BURST` | `ENUM_ST_IDLE` | The last beat was issued | `w_alloc_en & w_cur_last` | Only exit |
+| T-WR-4 | `ENUM_ST_DISC` | `ENUM_ST_IDLE` | The error slot was allocated with the last dropped W beat | `w_alloc_en` | Only exit |
+
+#### FSM-003 Output register (A, R, B)
+
+Purpose: hold one beat with stable payload until its receiver takes it, and accept the next beat in the cycle of the handshake (REQ-IF-004, REQ-IF-005). The same two states describe the A register (TL-UL channel A, flag `o_tl_a_valid`), the R register (`o_axi_rvalid`), and the B register (`o_axi_bvalid`). Reset state: `VREG_EMPTY`.
+
+<!-- FSM-DIAGRAM:output register -->
+![FSM state diagram of the output register](figures/vlsit_fsm_out_reg.svg)
+
+*Figure 10-3. FSM-003, output register (draw.io source: figures/vlsit_fsm_out_reg.drawio).*
+
+| Mode/state | Entry condition | Behavior | Exit condition | Outputs / side effects | Hold behavior |
+|---|---|---|---|---|---|
+| `VREG_EMPTY` | Reset, or the beat was taken and nothing was loaded | Accepts a new beat | T-REG-1 | The valid output is 0 | Holds while nothing is loaded |
+| `VREG_FULL` | A beat was loaded | Holds the beat with stable payload until the receiver takes it: `i_tl_a_ready` for the A register, `i_axi_rready` for the R register, `i_axi_bready` for the B register. A new beat can be loaded in the cycle in which the old one is taken; the state then stays `VREG_FULL` with the new payload | T-REG-2 | The valid output is 1 | Holds until the receiver takes the beat |
+
+| Transition | From | To | Trigger | Exact condition | Priority |
+|---|---|---|---|---|---|
+| T-REG-1 | `VREG_EMPTY` | `VREG_FULL` | A beat is loaded: the arbiter grants a request (A), a bypass or prefetch load (R), the slot with the last flag retires (B) | `w_load` (A: `w_gnt_rd` or `w_gnt_wr`; R: `w_bypass` or `w_load_pf`; B: retirement of the slot with the last flag) | Only entry |
+| T-REG-2 | `VREG_FULL` | `VREG_EMPTY` | The receiver takes the beat and no new beat is loaded | `w_taken & ~w_load` (`w_taken`: `i_tl_a_ready`, `i_axi_rready`, `i_axi_bready`) | A new load in the same cycle keeps `VREG_FULL` |
+
+#### FSM-004 Reorder slot
+
+Purpose: follow one TL-UL request from allocation to retirement; one instance per slot of the read table and of the write table (REQ-FUNC-007, REQ-FUNC-010). Reset state: `SLOT_FREE`.
+
+<!-- FSM-DIAGRAM:reorder slot -->
+![FSM state diagram of the reorder slot](figures/vlsit_fsm_slot.svg)
+
+*Figure 10-4. FSM-004, reorder slot (draw.io source: figures/vlsit_fsm_slot.drawio).*
+
+| Mode/state | Entry condition | Behavior | Exit condition | Outputs / side effects | Hold behavior |
+|---|---|---|---|---|---|
+| `SLOT_FREE` | Reset, or the slot retired | Available; the lowest free slot of the direction is allocated (DEC-020) | T-SLOT-1 or T-SLOT-2 | None | Holds while no request is granted and no error beat is injected |
+| `SLOT_ALLOCATED` | A request was granted; its slot index is the tag | Waits for the TL-UL response with this tag | T-SLOT-3 or T-SLOT-4 | None | Holds until the response arrives |
+| `SLOT_DONE` | An error beat was injected, or the response was stored | The data (read) and the error flag wait until the slot is the oldest of its ID context and the output path can take it; slots of one ID retire in allocation order | T-SLOT-5 | R or B register loaded at retirement | Holds until the slot is the oldest of its context and the R path (read) or the B register (write) can take it |
+
+| Transition | From | To | Trigger | Exact condition | Priority |
+|---|---|---|---|---|---|
+| T-SLOT-1 | `SLOT_FREE` | `SLOT_ALLOCATED` | A request is granted | `w_do_alloc & ~i_alloc_gen` | None |
+| T-SLOT-2 | `SLOT_FREE` | `SLOT_DONE` | An error beat of an illegal burst is injected | `w_do_alloc & i_alloc_gen` | None |
+| T-SLOT-3 | `SLOT_ALLOCATED` | `SLOT_DONE` | The response arrives and cannot be returned at once; the data goes to the storage (read) | `i_cmp_valid & w_cmp_pend & ~w_bypass` | Exclusive with T-SLOT-4 |
+| T-SLOT-4 | `SLOT_ALLOCATED` | `SLOT_FREE` | The response arrives, the slot is the oldest of its context and the output can take it in the same cycle (bypass) | `w_bypass` | Exclusive with T-SLOT-3 |
+| T-SLOT-5 | `SLOT_DONE` | `SLOT_FREE` | The stored slot is retired | `w_fetch` (read table), `w_q_vld` (write table) | None |
+
+#### FSM-005 ID context
+
+Purpose: bind one AXI ID to the ordered queue of its slots (REQ-FUNC-009, REQ-FUNC-018); one instance per context of the read and of the write direction. Reset state: `CTX_FREE`.
+
+<!-- FSM-DIAGRAM:ID context -->
+![FSM state diagram of the ID context](figures/vlsit_fsm_id_ctx.svg)
+
+*Figure 10-5. FSM-005, ID context (draw.io source: figures/vlsit_fsm_id_ctx.drawio).*
+
+| Mode/state | Entry condition | Behavior | Exit condition | Outputs / side effects | Hold behavior |
+|---|---|---|---|---|---|
+| `CTX_FREE` | Reset, or the queue emptied and the ID is not pinned | Holds no ID. A burst whose ID has no context takes a free context; when none is free the burst waits at its request engine | T-CTX-1 | None | Holds while no burst of a new ID is allocated |
+| `CTX_ACTIVE` | A burst of a new ID took the context | Keeps the ID and the allocation order of its slots; stays allocated while the request engine is issuing a burst of its ID (pin, REQ-FUNC-020) | T-CTX-2 | None | Holds while the context has an outstanding slot or is pinned |
+
+| Transition | From | To | Trigger | Exact condition | Priority |
+|---|---|---|---|---|---|
+| T-CTX-1 | `CTX_FREE` | `CTX_ACTIVE` | A new ID takes this free context | `w_do_alloc`, no context holds the ID (every bit of `w_ctx_hit` is 0), and `w_ctx_free_oh[ctx]` | None |
+| T-CTX-2 | `CTX_ACTIVE` | `CTX_FREE` | The queue is empty and the ID is not pinned | The queue is empty (`reg_ctx_empty[ctx]`, or the last slot retires: `w_retire & w_ret_ctx[ctx]` with `reg_ctx_head[ctx] == reg_ctx_tail[ctx]`), and not `w_do_alloc & w_ctx_hit[ctx]`, and not pinned (`i_pin_valid & reg_ctx_id[ctx] == i_pin_id`) | An allocation of the same ID in the same cycle keeps `CTX_ACTIVE` |
+
+#### FSM-006 R path
+
+Purpose: serve one read burst at a time on the R channel so that bursts do not interleave (REQ-FUNC-019). Reset state: `RPATH_IDLE`.
+
+<!-- FSM-DIAGRAM:R path -->
+![FSM state diagram of the R path](figures/vlsit_fsm_r_path.svg)
+
+*Figure 10-6. FSM-006, R path (draw.io source: figures/vlsit_fsm_r_path.drawio).*
+
+| Mode/state | Entry condition | Behavior | Exit condition | Outputs / side effects | Hold behavior |
+|---|---|---|---|---|---|
+| `RPATH_IDLE` | Reset, or the beat with the last flag was taken | Chooses the next context whose oldest slot is done (round-robin among the contexts with stored data), or passes a response straight through | T-RP-1 | R register loaded, `o_axi_rvalid` | Holds while no beat is taken. A single-beat burst is taken in this state, because its beat has the last flag |
+| `RPATH_BURST` | The first beat of a burst with more beats was taken | Returns only beats of the ID context of that burst, waiting for a beat that is not yet done | T-RP-2 | R register loaded, `o_axi_rvalid` | Holds while the next beat of the burst is not done or the R register cannot take it |
+
+| Transition | From | To | Trigger | Exact condition | Priority |
+|---|---|---|---|---|---|
+| T-RP-1 | `RPATH_IDLE` | `RPATH_BURST` | The first beat of a multi-beat burst is taken | `w_retire & ~reg_last[w_ret_slot]` | Exclusive with T-RP-2 |
+| T-RP-2 | `RPATH_BURST` | `RPATH_IDLE` | The beat with the last flag is taken | `w_retire & reg_last[w_ret_slot]` | Exclusive with T-RP-1 |
 
 ### 10.2 Operations
 
@@ -635,7 +756,8 @@ Files of the IP are in `common_rtl/008_AXI2TLUL_Bridge/rtl`; the macro wrapper i
 | `m_vlsit_axi2tlul_rsp_dec` | Channel D acceptance, tag decode, opcode and outstanding checks, events | top / `u_rsp_dec` | CLK-MAIN / RST-MAIN | TL-UL channel D in, read and write completions out |
 | `m_vlsit_axi2tlul_rd_rob` | Read slot table, ID context table, burst selection, bypass, retirement, R output register | top / `u_rd_rob` | CLK-MAIN / RST-MAIN | Allocation, completion, storage ports, AXI R |
 | `m_vlsit_axi2tlul_wr_rob` | Write slot table, ID context table, sticky error, B output register | top / `u_wr_rob` | CLK-MAIN / RST-MAIN | Allocation, completion, AXI B |
-| `m_vlsit_axi2tlul_store` | Read data storage, array or macro by `PARA_STORE_MACRO` | top / `u_rd_store` | CLK-MAIN | 1 write port, 1 read port, read latency 1 |
+| `m_vlsit_axi2tlul_store` | Read data storage, structural: the array module or the macro wrapper by `PARA_STORE_MACRO` | top / `u_rd_store` | CLK-MAIN | 1 write port, 1 read port, read latency 1 |
+| `m_vlsit_axi2tlul_store_array` | Inferred array of the storage (`PARA_STORE_MACRO` = 0) | store / `u_store_array` | CLK-MAIN | 1 write port, 1 read port, read latency 1 |
 | `m_vlsit_sfifo_ram_macro` (library, `000_Common/rtl_lib`) | Reused wrapper of the SRAM macro cell | store / `u_vlsit_sfifo_ram_macro` (macro option only) | CLK-MAIN | Memory ports; the only module with a cell instance (`u_dont_touch_sram`) |
 | `m_vlsit_axi2tlul_evt` | Registers the four status pulses | top / `u_evt` | CLK-MAIN / RST-MAIN | Conditions in, `o_evt_*` out |
 
@@ -881,6 +1003,7 @@ Decisions (DEC) were taken by the requester in the question rounds of 2026-10-26
 | DEC-019 | Decision | The storage macro option reuses the library wrapper m_vlsit_sfifo_ram_macro (common_rtl/000_Common/rtl_lib) instead of a new wrapper, by the reuse rule of the RTL generator (R-037); its parameter names carry the word SFIFO but the function (SRAM with one write port, one read port, read latency 1) is the same | Section 10.5, Section 14.2, REQ-RTL-004 | Closed 2026-10-27 |
 | DEC-020 | Decision | The tag (a_source slot index) that the bridge allocates to a request is implementation-defined: the lowest free slot of its direction, so a tag can be reused as soon as its response has retired. The tag is unique among the outstanding requests only (REQ-FUNC-007); the figures show the tags that the delivered RTL allocates | Section 9; WF-003, WF-006, WF-008, WF-009, WF-011, WF-012 | Closed 2026-10-27 |
 | DEC-021 | Decision | The AXI error pulse is split into two outputs, o_evt_axi_err_rd (illegal AR) and o_evt_axi_err_wr (illegal AW or WLAST mismatch). Each output has one source, so one pulse per event is kept even when a read event and a write event occur in the same cycle; this amends DEC-012 | Section 6.4, REQ-ERR-003, REQ-ERR-006 | Closed 2026-10-27 |
+| DEC-024 | Decision | The six FSM figures of Section 10.1 show state changes only; the hold of a state is described in the table column "Hold behavior" and is not drawn as a self-loop, because the drawing tool cannot close its geometry rules with the loops. This is a known deviation from FSM drawing rule FSM-005 of the skill vlsit-asic-ip-microspec | Section 10.1 | Closed 2026-11-29 |
 | DEC-023 | Decision | Round-robin arbitration is a least-recently-granted order of the two directions (the direction granted last has the lower priority in the next tie), so each direction waits for at most one grant of the other. The priority modes get the parameter PARA_ARB_LIMIT (0 to 255, default 0): after N consecutive ties won by the preferred direction the next tie goes to the other direction; 0 keeps the fixed priority of the earlier version. The least-recently-granted idea follows the balanced round-robin arbiter of the author's arbiter collection (ArbBalanceRR), reduced to two requesters; no code is reused | Sections 8, 10.4; REQ-FUNC-013, REQ-FUNC-014, REQ-FUNC-021 | Closed 2026-11-29 |
 | DEC-022 | Decision | RDATA is 0 for a read beat that completes with SLVERR, whether the error comes from the device (`d_error`), from a wrong response opcode, or from an illegal burst. The `d_data` of a failed access is not forwarded: it is device-defined (OpenTitan returns all ones) and could carry stale data. This replaces ASM-007 | Section 9, REQ-ERR-001, REQ-ERR-004, ERR-001 | Closed 2026-11-29 |
 | ASM-001 | Assumption | Slots of one direction retire in allocation order (global order) | Replaced by the per-ID ordering of DEC-015 | Closed: superseded by DEC-015 |
@@ -908,6 +1031,16 @@ Decisions (DEC) were taken by the requester in the question rounds of 2026-10-26
 | DEP-005 | Dependency | Stand-in macro model VLSIT_CELL_SRAM_1W1R (common_rtl/000_Common/rtl_cells) until a real macro is mapped | MEM-001 | Available |
 | DEP-006 | Dependency | SoC reset controller that releases i_rst_n_main synchronously, and a reset that also resets the Manager and the device | Section 7.3 | External |
 | TBD-001 | Unresolved decision | Frequency, area, power targets, library, corner, and the I/O delay budgets are not provided. Impact: PPA-001 to PPA-003 and the SDC of Section 17 cannot be fixed; the fractions of Section 17.1.2 are goals only. Decision needed: target clock frequency and technology | Sections 13 and 17 | Open (the requester chose to keep it open on 2026-10-26) |
+
+### 20.1 Open assumptions by risk
+
+The assumptions of the table that still need the requester's confirmation are grouped by the effect of a wrong guess. The recommendation of the author is to accept all of them; the first group changes behavior that software or the SoC can see.
+
+| Group | Assumptions | Effect if wrong | Recommended answer |
+|---|---|---|---|
+| A: visible behavior | ASM-002 (`o_tl_d_ready` always 1), ASM-004 (orphaned response discarded and counted), ASM-012 (burst length from AWLEN), ASM-017 (burst longer than half of the slot table does not overlap with the previous one) | A device or fabric that needs `d_ready` to fall, a different reaction to a stray response, a different WLAST rule, or lower throughput for long bursts | Accept |
+| B: choices of implementation | ASM-006, ASM-008, ASM-009, ASM-010, ASM-011, ASM-013, ASM-015, ASM-016, ASM-018 | Area, one cycle of latency, or a port width that the integrator sets differently | Accept; confirm ASM-010 against the `top_pkg` of the target SoC at integration |
+| Closed by a decision | ASM-001, ASM-003, ASM-005 (DEC-015 to DEC-017), ASM-007 (DEC-022), the wait bound of ASM-014 (DEC-023) | None | None |
 
 ## 21. Glossary
 

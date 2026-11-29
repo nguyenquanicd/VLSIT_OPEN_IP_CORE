@@ -42,45 +42,32 @@ module m_vlsit_axi2tlul_store #(
   output logic [PARA_DATA_W-1:0]  o_rd_data
 );
 
-  // Storage implementation selected at elaboration.
+  // Storage implementation selected at elaboration. The macro wrapper has active-low enables.
   if (PARA_STORE_MACRO == 32'd0) begin : gen_array
-    logic [PARA_DATA_W-1:0] reg_mem [PARA_DEPTH];
-    logic [PARA_DATA_W-1:0] reg_rd_data;
-
-    // Write port: the word is written at the rising edge when the write enable is high.
-    always_ff @(posedge i_clk_main) begin : p_ff_wr
-      if (i_wr_en)
-        reg_mem[i_wr_addr] <= i_wr_data;
-    end
-
-    // Read port: the registered read data takes the addressed word and holds it until the next
-    // read.
-    always_ff @(posedge i_clk_main) begin : p_ff_rd
-      if (i_rd_en)
-        reg_rd_data <= reg_mem[i_rd_addr];
-    end
-
-    // The read data output is the registered read data.
-    assign o_rd_data = reg_rd_data;
+    m_vlsit_axi2tlul_store_array #(
+      .PARA_DEPTH  (PARA_DEPTH),
+      .PARA_DATA_W (PARA_DATA_W)
+    ) u_store_array (
+      .i_clk_main (i_clk_main),
+      .i_wr_en    (i_wr_en),
+      .i_wr_addr  (i_wr_addr),
+      .i_wr_data  (i_wr_data),
+      .i_rd_en    (i_rd_en),
+      .i_rd_addr  (i_rd_addr),
+      .o_rd_data  (o_rd_data)
+    );
   end else begin : gen_macro
-    logic w_wr_en_n;
-    logic w_rd_en_n;
-
-    // The macro wrapper has active-low enables.
-    assign w_wr_en_n = ~i_wr_en;
-    assign w_rd_en_n = ~i_rd_en;
-
     // Library SRAM wrapper: the only place that names the macro (rule HIE-07).
     m_vlsit_sfifo_ram_macro #(
       .PARA_SFIFO_DEPTH  (PARA_DEPTH),
       .PARA_SFIFO_DATA_W (PARA_DATA_W)
     ) u_vlsit_sfifo_ram_macro (
       .i_clk_wr  (i_clk_main),
-      .i_wr_en_n (w_wr_en_n),
+      .i_wr_en_n (~i_wr_en),
       .i_wr_addr (i_wr_addr),
       .i_wr_data (i_wr_data),
       .i_clk_rd  (i_clk_main),
-      .i_rd_en_n (w_rd_en_n),
+      .i_rd_en_n (~i_rd_en),
       .i_rd_addr (i_rd_addr),
       .o_rd_data (o_rd_data)
     );

@@ -87,6 +87,9 @@ module m_vlsit_axi2tlul_top #(
   localparam logic [31:0] LPARA_W_W = PARA_DATA_W + PARA_DATA_W / 8 + 1
 ) (
   // Clock and reset
+  // Inputs ignored by specification (AxLOCK, AxCACHE, AxQOS, AxREGION, AxPROT[1:0], d_param,
+  // d_size, d_sink, d_user): no unused-signal warning for the port list.
+  // verilator lint_off UNUSEDSIGNAL
   input  wire                        i_clk_main,
   input  wire                        i_rst_n_main,
 
@@ -164,6 +167,8 @@ module m_vlsit_axi2tlul_top #(
   input  wire                        i_tl_d_err,
 
   // Status pulses
+  // The inputs that the specification ignores (REQ-FUNC-012, REQ-IF-007) end this waiver.
+  // verilator lint_on UNUSEDSIGNAL
   output logic                       o_evt_orphan_resp,
   output logic                       o_evt_bad_resp,
   output logic                       o_evt_axi_err_rd,
