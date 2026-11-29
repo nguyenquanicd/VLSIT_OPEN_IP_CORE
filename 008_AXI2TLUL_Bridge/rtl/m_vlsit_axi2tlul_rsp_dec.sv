@@ -71,6 +71,7 @@ module m_vlsit_axi2tlul_rsp_dec #(
   logic                      w_tag_bad;
   logic                      w_op_bad;
   logic                      w_slot_orphan;
+  logic                      w_beat;
 
   // d_ready is a flip-flop: 0 in reset and 1 from the second cycle after the release. Channel D
   // never stalls because a slot is reserved for every outstanding request.
@@ -89,19 +90,23 @@ module m_vlsit_axi2tlul_rsp_dec #(
   // Opcode check: a write slot expects AccessAck and a read slot expects AccessAckData.
   assign w_op_bad    = w_dir_wr ? (i_tl_d_opcode != LPARA_OPC_ACK[2:0]) : (i_tl_d_opcode != LPARA_OPC_ACK_DATA[2:0]);
 
+  // A channel-D beat exists only when valid and ready are both 1; a beat presented while d_ready
+  // is still 0 (first cycle after reset release) is not accepted and has no effect.
+  assign w_beat = i_tl_d_valid & reg_ready;
+
   // Completion to the slot tables: a wrong opcode is reported to the table as an error completion.
-  assign o_rd_cmp_valid = i_tl_d_valid & ~w_tag_bad & ~w_dir_wr;
+  assign o_rd_cmp_valid = w_beat & ~w_tag_bad & ~w_dir_wr;
   assign o_rd_cmp_idx   = w_idx_full[LPARA_RD_IDX_W-1:0];
   assign o_rd_cmp_err   = i_tl_d_err | w_op_bad;
-  assign o_wr_cmp_valid = i_tl_d_valid & ~w_tag_bad & w_dir_wr;
+  assign o_wr_cmp_valid = w_beat & ~w_tag_bad & w_dir_wr;
   assign o_wr_cmp_idx   = w_idx_full[LPARA_WR_IDX_W-1:0];
   assign o_wr_cmp_err   = i_tl_d_err | w_op_bad;
 
   // Conditions for the status pulses: orphaned beat (bad tag or slot not allocated) and wrong
   // opcode on a beat of an allocated slot.
   assign w_slot_orphan = w_dir_wr ? i_wr_cmp_orphan : i_rd_cmp_orphan;
-  assign o_orphan      = i_tl_d_valid & (w_tag_bad | w_slot_orphan);
-  assign o_bad         = i_tl_d_valid & ~w_tag_bad & ~w_slot_orphan & w_op_bad;
+  assign o_orphan      = w_beat & (w_tag_bad | w_slot_orphan);
+  assign o_bad         = w_beat & ~w_tag_bad & ~w_slot_orphan & w_op_bad;
 
   // Ready register: 0 in reset, then 1.
   always_ff @(posedge i_clk_main, negedge i_rst_n_main) begin : p_ff_ready

@@ -269,7 +269,7 @@
 <polygon points="346.0,813.0 374.0,813.0 378.0,822.0 374.0,831.0 346.0,831.0 342.0,822.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
 <text x="360.0" y="826.0" text-anchor="middle" font-size="11">D1</text>
 <polygon points="382.0,813.0 410.0,813.0 414.0,822.0 410.0,831.0 382.0,831.0 378.0,822.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
-<text x="396.0" y="826.0" text-anchor="middle" font-size="11">FFFFFFFF</text>
+<text x="396.0" y="826.0" text-anchor="middle" font-size="11">00000000</text>
 <polygon points="418.0,813.0 446.0,813.0 450.0,822.0 446.0,831.0 418.0,831.0 414.0,822.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
 <text x="432.0" y="826.0" text-anchor="middle" font-size="11">D3</text>
 <rect x="450.0" y="813.0" width="36.0" height="18.0" fill="#ddd" stroke="#000"/>

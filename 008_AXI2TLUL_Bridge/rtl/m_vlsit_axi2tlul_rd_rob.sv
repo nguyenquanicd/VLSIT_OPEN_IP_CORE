@@ -260,7 +260,8 @@ module m_vlsit_axi2tlul_rd_rob #(
   end
 
   // R register and prefetch stage next state. The R register takes the bypass beat or the
-  // prefetched beat (data from the storage, or 0 for an error beat of an illegal burst).
+  // prefetched beat (data from the storage). An error beat, from the device or from an illegal
+  // burst, carries data 0 (DEC-022).
   always_comb begin : p_com_rnxt
     w_rvalid_nxt   = reg_rvalid & ~i_axi_rready;
     w_rid_nxt      = reg_rid;
@@ -275,13 +276,13 @@ module m_vlsit_axi2tlul_rd_rob #(
     if (w_bypass) begin
       w_rvalid_nxt = 1'b1;
       w_rid_nxt    = w_cmp_id;
-      w_rdata_nxt  = i_cmp_data;
+      w_rdata_nxt  = i_cmp_err ? '0 : i_cmp_data;
       w_rresp_nxt  = {i_cmp_err, 1'b0};
       w_rlast_nxt  = w_cmp_last;
     end else if (w_load_pf) begin
       w_rvalid_nxt = 1'b1;
       w_rid_nxt    = reg_pf_id;
-      w_rdata_nxt  = reg_pf_gen ? '0 : i_store_rd_data;
+      w_rdata_nxt  = (reg_pf_gen | reg_pf_err) ? '0 : i_store_rd_data;
       w_rresp_nxt  = {reg_pf_err, 1'b0};
       w_rlast_nxt  = reg_pf_last;
     end
