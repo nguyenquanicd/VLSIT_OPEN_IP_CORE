@@ -34,14 +34,22 @@ IP_DIRS := \
   020_WDT \
   021_UART
 
-.PHONY: help all lint check regression
+.PHONY: help all lint check regression submodules submodules-latest
 
 help:
 	@echo "make lint        - lint the default RTL top in each IP Makefile"
 	@echo "make check       - run each IP's VLSIT RTL rule check"
 	@echo "make regression  - run available self-checking IP regressions"
 	@echo "make all         - run check, lint and regression"
+	@echo "make submodules - initialize pinned IP submodules"
+	@echo "make submodules-latest - advance IPs to latest main"
 	@echo "Override PY, PYTHON, SKILL or OSSCAD for local tool installations."
+
+submodules:
+	$(PYTHON) scripts/checkout_submodules.py
+
+submodules-latest:
+	$(PYTHON) scripts/checkout_submodules.py --latest
 
 all: check lint regression
 
