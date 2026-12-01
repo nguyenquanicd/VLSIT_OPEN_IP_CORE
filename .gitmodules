@@ -1,0 +1,112 @@
+[submodule "001_AsyncGrayFIFO"]
+	path = 001_AsyncGrayFIFO
+	url = https://github.com/nguyenquanicd/001_AsyncGrayFIFO.git
+	branch = main
+[submodule "002_SyncFIFO"]
+	path = 002_SyncFIFO
+	url = https://github.com/nguyenquanicd/002_SyncFIFO.git
+	branch = main
+[submodule "003_AsyncAXI4Bridge"]
+	path = 003_AsyncAXI4Bridge
+	url = https://github.com/nguyenquanicd/003_AsyncAXI4Bridge.git
+	branch = main
+[submodule "004_CRC"]
+	path = 004_CRC
+	url = https://github.com/nguyenquanicd/004_CRC.git
+	branch = main
+[submodule "005_AsyncAPBBridge"]
+	path = 005_AsyncAPBBridge
+	url = https://github.com/nguyenquanicd/005_AsyncAPBBridge.git
+	branch = main
+[submodule "006_AHB2AXI_Bridge"]
+	path = 006_AHB2AXI_Bridge
+	url = https://github.com/nguyenquanicd/006_AHB2AXI_Bridge.git
+	branch = main
+[submodule "007_AXI2APB_Bridge"]
+	path = 007_AXI2APB_Bridge
+	url = https://github.com/nguyenquanicd/007_AXI2APB_Bridge.git
+	branch = main
+[submodule "008_AXI2TLUL_Bridge"]
+	path = 008_AXI2TLUL_Bridge
+	url = https://github.com/nguyenquanicd/008_AXI2TLUL_Bridge.git
+	branch = main
+[submodule "009_APB2TLUL_Bridge"]
+	path = 009_APB2TLUL_Bridge
+	url = https://github.com/nguyenquanicd/009_APB2TLUL_Bridge.git
+	branch = main
+[submodule "010_Async4PhaseHandshake"]
+	path = 010_Async4PhaseHandshake
+	url = https://github.com/nguyenquanicd/010_Async4PhaseHandshake.git
+	branch = main
+[submodule "011_Async2PhaseHandshake"]
+	path = 011_Async2PhaseHandshake
+	url = https://github.com/nguyenquanicd/011_Async2PhaseHandshake.git
+	branch = main
+[submodule "012_HyperRAM_Controller"]
+	path = 012_HyperRAM_Controller
+	url = https://github.com/nguyenquanicd/012_HyperRAM_Controller.git
+	branch = main
+[submodule "013_AsyncGrayCodeSync"]
+	path = 013_AsyncGrayCodeSync
+	url = https://github.com/nguyenquanicd/013_AsyncGrayCodeSync.git
+	branch = main
+[submodule "014_AXI4_Upsizer"]
+	path = 014_AXI4_Upsizer
+	url = https://github.com/nguyenquanicd/014_AXI4_Upsizer.git
+	branch = main
+[submodule "015_Timer"]
+	path = 015_Timer
+	url = https://github.com/nguyenquanicd/015_Timer.git
+	branch = main
+[submodule "016_CAN_Controller"]
+	path = 016_CAN_Controller
+	url = https://github.com/nguyenquanicd/016_CAN_Controller.git
+	branch = main
+[submodule "017_QSPI_Controller"]
+	path = 017_QSPI_Controller
+	url = https://github.com/nguyenquanicd/017_QSPI_Controller.git
+	branch = main
+[submodule "018_MKV_Block_Cipher"]
+	path = 018_MKV_Block_Cipher
+	url = https://github.com/nguyenquanicd/018_MKV_Block_Cipher.git
+	branch = main
+[submodule "019_SHA2_SHA3_Hash"]
+	path = 019_SHA2_SHA3_Hash
+	url = https://github.com/nguyenquanicd/019_SHA2_SHA3_Hash.git
+	branch = main
+[submodule "020_WDT"]
+	path = 020_WDT
+	url = https://github.com/nguyenquanicd/020_WDT.git
+	branch = main
+[submodule "021_UART"]
+	path = 021_UART
+	url = https://github.com/nguyenquanicd/021_UART.git
+	branch = main
+[submodule "022_APB_I2S"]
+	path = 022_APB_I2S
+	url = https://github.com/nguyenquanicd/022_APB_I2S.git
+	branch = main
+[submodule "023_USB20_Controller"]
+	path = 023_USB20_Controller
+	url = https://github.com/nguyenquanicd/023_USB20_Controller.git
+	branch = main
+[submodule "024_GPIO"]
+	path = 024_GPIO
+	url = https://github.com/nguyenquanicd/024_GPIO.git
+	branch = main
+[submodule "025_DVP_Controller"]
+	path = 025_DVP_Controller
+	url = https://github.com/nguyenquanicd/025_DVP_Controller.git
+	branch = main
+[submodule "026_I2C_Controller"]
+	path = 026_I2C_Controller
+	url = https://github.com/nguyenquanicd/026_I2C_Controller.git
+	branch = main
+[submodule "027_ChaCha"]
+	path = 027_ChaCha
+	url = https://github.com/nguyenquanicd/027_ChaCha.git
+	branch = main
+[submodule "028_Digital_Signature"]
+	path = 028_Digital_Signature
+	url = https://github.com/nguyenquanicd/028_Digital_Signature.git
+	branch = main
