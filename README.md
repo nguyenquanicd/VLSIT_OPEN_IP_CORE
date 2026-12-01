@@ -62,34 +62,34 @@ Each per-IP LICENSE includes the full Apache-2.0 text, preserves upstream source
 
 | IP | Overall function |
 |---|---|
-| [001_AsyncGrayFIFO](001_AsyncGrayFIFO/README.md) | Asynchronous first-in, first-out (FIFO) buffer with Gray-pointer clock-domain crossing (CDC), coordinated reset, thresholds, and optional memory macro. |
-| [002_SyncFIFO](002_SyncFIFO/README.md) | Synchronous FIFO with configurable depth, status thresholds, optional pointer retiming, and memory-macro support. |
-| [003_AsyncAXI4Bridge](003_AsyncAXI4Bridge/README.md) | Asynchronous Advanced eXtensible Interface 4 (AXI4) bridge with independently buffered channels and configurable AXI profiles. |
-| [004_CRC](004_CRC/README.md) | Collection of independent cyclic redundancy check (CRC) engines with serial, parallel, and chunked datapath alternatives. |
-| [005_AsyncAPBBridge](005_AsyncAPBBridge/README.md) | Asynchronous Advanced Peripheral Bus (APB) bridge supporting two-phase or four-phase handshakes and multiple APB revisions. |
-| [006_AHB2AXI_Bridge](006_AHB2AXI_Bridge/README.md) | Bridge from Advanced High-performance Bus (AHB) transactions to AXI transactions. |
-| [007_AXI2APB_Bridge](007_AXI2APB_Bridge/README.md) | Bridge from an AXI4 subordinate interface to an APB4 manager interface. |
-| [008_AXI2TLUL_Bridge](008_AXI2TLUL_Bridge/README.md) | Bridge from AXI4 transactions to the TileLink-UL (TL-UL) protocol. |
-| [009_APB2TLUL_Bridge](009_APB2TLUL_Bridge/README.md) | Bridge from an APB4 completer interface to a TL-UL manager interface. |
-| [010_Async4PhaseHandshake](010_Async4PhaseHandshake/README.md) | Four-phase asynchronous request/acknowledge handshake for safe clock-domain crossings. |
-| [011_Async2PhaseHandshake](011_Async2PhaseHandshake/README.md) | Two-phase asynchronous request/acknowledge handshake for safe clock-domain crossings. |
-| [012_HyperRAM_Controller](012_HyperRAM_Controller/README.md) | HyperBus/HyperRAM controller with AXI4 access, configuration registers, and verification collateral. |
-| [013_AsyncGrayCodeSync](013_AsyncGrayCodeSync/README.md) | Gray-code synchronizer for transferring encoded counters across asynchronous clock domains. |
-| [014_AXI4_Upsizer](014_AXI4_Upsizer/README.md) | AXI3/AXI4 data-width upsizer supporting multiple bus-width profiles. |
-| [015_Timer](015_Timer/README.md) | Configurable timer IP with capture, compare, pulse-width modulation, one-pulse, APB, and direct-memory-access request/acknowledge functions. |
-| [016_CAN_Controller](016_CAN_Controller/README.md) | Controller for Controller Area Network (CAN) communications, including verification and model collateral. |
-| [017_QSPI_Controller](017_QSPI_Controller/README.md) | Quad Serial Peripheral Interface (QSPI) controller/target IP with design specification, register map, RTL, and historical source packages. |
-| [018_MKV_Block_Cipher](018_MKV_Block_Cipher/README.md) | Block-cipher IP supporting the repository's MKV design profiles and verification collateral. |
-| [019_SHA2_SHA3_Hash](019_SHA2_SHA3_Hash/README.md) | SHA-2/SHA-3 cryptographic hash engine with optional bus, register, and DMA interfaces. |
-| [020_WDT](020_WDT/README.md) | Watchdog timer RTL IP and design specification. |
-| [021_UART](021_UART/README.md) | Universal Asynchronous Receiver/Transmitter (UART) RTL IP with simulator-dependent verification collateral. |
-| [022_APB_I2S](022_APB_I2S/README.md) | APB-controlled Inter-IC Sound (I2S) audio interface IP with register, RTL, and simulation collateral. |
-| [023_USB20_Controller](023_USB20_Controller/README.md) | USB 2.0 controller supporting device/host profiles, PHY interfaces, bus integration, and preserved simulation archives. |
-| [024_GPIO](024_GPIO/README.md) | General-purpose input/output (GPIO) IP with asynchronous capture, interrupts, DMA, simulation, and bounded formal collateral. |
-| [025_DVP_Controller](025_DVP_Controller/README.md) | Digital Video Port (DVP) capture controller with APB4, continuous/gated PCLK capture, specification, verification, research, and review collateral. |
-| [026_I2C_Controller](026_I2C_Controller/README.md) | Inter-Integrated Circuit (I2C) controller with APB control, master/slave logic, DMA crossing, RTL, and verification collateral. |
-| [027_ChaCha](027_ChaCha/README.md) | ChaCha20-Poly1305 authenticated-encryption IP: feature research, draft hardware design specification and CSR workbook; synthesizable RTL (lint clean, scratch-simulated against RFC 8439 vectors); no verification environment yet. |
-| [028_Digital_Signature](028_Digital_Signature/README.md) | Digital-signature IP with EdDSA/ECDSA, ML-DSA and hash-based engines, shared CSR/AXI4 control, and independent-reference verification; RSA is covered in feature research. |
+| [001_AsyncGrayFIFO](https://github.com/nguyenquanicd/001_AsyncGrayFIFO/blob/main/README.md) | Asynchronous first-in, first-out (FIFO) buffer with Gray-pointer clock-domain crossing (CDC), coordinated reset, thresholds, and optional memory macro. |
+| [002_SyncFIFO](https://github.com/nguyenquanicd/002_SyncFIFO/blob/main/README.md) | Synchronous FIFO with configurable depth, status thresholds, optional pointer retiming, and memory-macro support. |
+| [003_AsyncAXI4Bridge](https://github.com/nguyenquanicd/003_AsyncAXI4Bridge/blob/main/README.md) | Asynchronous Advanced eXtensible Interface 4 (AXI4) bridge with independently buffered channels and configurable AXI profiles. |
+| [004_CRC](https://github.com/nguyenquanicd/004_CRC/blob/main/README.md) | Collection of independent cyclic redundancy check (CRC) engines with serial, parallel, and chunked datapath alternatives. |
+| [005_AsyncAPBBridge](https://github.com/nguyenquanicd/005_AsyncAPBBridge/blob/main/README.md) | Asynchronous Advanced Peripheral Bus (APB) bridge supporting two-phase or four-phase handshakes and multiple APB revisions. |
+| [006_AHB2AXI_Bridge](https://github.com/nguyenquanicd/006_AHB2AXI_Bridge/blob/main/README.md) | Bridge from Advanced High-performance Bus (AHB) transactions to AXI transactions. |
+| [007_AXI2APB_Bridge](https://github.com/nguyenquanicd/007_AXI2APB_Bridge/blob/main/README.md) | Bridge from an AXI4 subordinate interface to an APB4 manager interface. |
+| [008_AXI2TLUL_Bridge](https://github.com/nguyenquanicd/008_AXI2TLUL_Bridge/blob/main/README.md) | Bridge from AXI4 transactions to the TileLink-UL (TL-UL) protocol. |
+| [009_APB2TLUL_Bridge](https://github.com/nguyenquanicd/009_APB2TLUL_Bridge/blob/main/README.md) | Bridge from an APB4 completer interface to a TL-UL manager interface. |
+| [010_Async4PhaseHandshake](https://github.com/nguyenquanicd/010_Async4PhaseHandshake/blob/main/README.md) | Four-phase asynchronous request/acknowledge handshake for safe clock-domain crossings. |
+| [011_Async2PhaseHandshake](https://github.com/nguyenquanicd/011_Async2PhaseHandshake/blob/main/README.md) | Two-phase asynchronous request/acknowledge handshake for safe clock-domain crossings. |
+| [012_HyperRAM_Controller](https://github.com/nguyenquanicd/012_HyperRAM_Controller/blob/main/README.md) | HyperBus/HyperRAM controller with AXI4 access, configuration registers, and verification collateral. |
+| [013_AsyncGrayCodeSync](https://github.com/nguyenquanicd/013_AsyncGrayCodeSync/blob/main/README.md) | Gray-code synchronizer for transferring encoded counters across asynchronous clock domains. |
+| [014_AXI4_Upsizer](https://github.com/nguyenquanicd/014_AXI4_Upsizer/blob/main/README.md) | AXI3/AXI4 data-width upsizer supporting multiple bus-width profiles. |
+| [015_Timer](https://github.com/nguyenquanicd/015_Timer/blob/main/README.md) | Configurable timer IP with capture, compare, pulse-width modulation, one-pulse, APB, and direct-memory-access request/acknowledge functions. |
+| [016_CAN_Controller](https://github.com/nguyenquanicd/016_CAN_Controller/blob/main/README.md) | Controller for Controller Area Network (CAN) communications, including verification and model collateral. |
+| [017_QSPI_Controller](https://github.com/nguyenquanicd/017_QSPI_Controller/blob/main/README.md) | Quad Serial Peripheral Interface (QSPI) controller/target IP with design specification, register map, RTL, and historical source packages. |
+| [018_MKV_Block_Cipher](https://github.com/nguyenquanicd/018_MKV_Block_Cipher/blob/main/README.md) | Block-cipher IP supporting the repository's MKV design profiles and verification collateral. |
+| [019_SHA2_SHA3_Hash](https://github.com/nguyenquanicd/019_SHA2_SHA3_Hash/blob/main/README.md) | SHA-2/SHA-3 cryptographic hash engine with optional bus, register, and DMA interfaces. |
+| [020_WDT](https://github.com/nguyenquanicd/020_WDT/blob/main/README.md) | Watchdog timer RTL IP and design specification. |
+| [021_UART](https://github.com/nguyenquanicd/021_UART/blob/main/README.md) | Universal Asynchronous Receiver/Transmitter (UART) RTL IP with simulator-dependent verification collateral. |
+| [022_APB_I2S](https://github.com/nguyenquanicd/022_APB_I2S/blob/main/README.md) | APB-controlled Inter-IC Sound (I2S) audio interface IP with register, RTL, and simulation collateral. |
+| [023_USB20_Controller](https://github.com/nguyenquanicd/023_USB20_Controller/blob/main/README.md) | USB 2.0 controller supporting device/host profiles, PHY interfaces, bus integration, and preserved simulation archives. |
+| [024_GPIO](https://github.com/nguyenquanicd/024_GPIO/blob/main/README.md) | General-purpose input/output (GPIO) IP with asynchronous capture, interrupts, DMA, simulation, and bounded formal collateral. |
+| [025_DVP_Controller](https://github.com/nguyenquanicd/025_DVP_Controller/blob/main/README.md) | Digital Video Port (DVP) capture controller with APB4, continuous/gated PCLK capture, specification, verification, research, and review collateral. |
+| [026_I2C_Controller](https://github.com/nguyenquanicd/026_I2C_Controller/blob/main/README.md) | Inter-Integrated Circuit (I2C) controller with APB control, master/slave logic, DMA crossing, RTL, and verification collateral. |
+| [027_ChaCha](https://github.com/nguyenquanicd/027_ChaCha/blob/main/README.md) | ChaCha20-Poly1305 authenticated-encryption IP: feature research, draft hardware design specification and CSR workbook; synthesizable RTL (lint clean, scratch-simulated against RFC 8439 vectors); no verification environment yet. |
+| [028_Digital_Signature](https://github.com/nguyenquanicd/028_Digital_Signature/blob/main/README.md) | Digital-signature IP with EdDSA/ECDSA, ML-DSA and hash-based engines, shared CSR/AXI4 control, and independent-reference verification; RSA is covered in feature research. |
 
 ## Quy tắc tổ chức thư mục IP
 
@@ -111,34 +111,34 @@ This directory contains reusable ASIC RTL blocks, example cell models, and desig
 | Directory | Contents |
 |---|---|
 | [`000_Common`](000_Common/README.md) | Shared wrappers for reset synchronization, tie-offs, and FIFO memory macros; 52 general example cells plus 8 synchronizer-cell models and 1 SRAM model in `rtl_cells`. |
-| [`001_AsyncGrayFIFO`](001_AsyncGrayFIFO/spec/AsyncGrayFIFO_Design_Specification.md) | Asynchronous FIFO for unrelated write and read clocks; Gray-pointer CDC, software-reset handshake, thresholds, and optional SRAM macro. |
-| [`002_SyncFIFO`](002_SyncFIFO/spec/SyncFIFO_Design_Specification.md) | FIFO for related synchronous clocks; optional pointer retiming and SRAM macro; supports non-power-of-two depths; specification, RTL, lint, self-checking testbench and a 264-run simulation sweep. |
-| [`003_AsyncAXI4Bridge`](003_AsyncAXI4Bridge/spec/AsyncAXI4Bridge_Design_Specification.md) | Asynchronous AXI4 bridge (five channels, one asynchronous FIFO each, optional user signals and AXI3): specification, RTL, verification and waveforms. |
-| [`004_CRC`](004_CRC/rtl/filelist.f) | Five independent CRC implementations with different data rates, latency, and feature sets. See the comparison below. |
-| [`005_AsyncAPBBridge`](005_AsyncAPBBridge/spec/AsyncAPBBridge_Design_Specification.md) | Asynchronous APB bridge (two-phase or four-phase handshake, APB4/APB5): specification, RTL, constraints, verification and waveforms. |
-| [`006_AHB2AXI_Bridge`](006_AHB2AXI_Bridge/README.md) | AHB-to-AXI bridge: specification, protocol references, RTL and verification. |
-| [`007_AXI2APB_Bridge`](007_AXI2APB_Bridge/README.md) | AXI4 Subordinate to APB4 Manager bridge; `rtl/` is the rule-compliant source set. The earlier `rtl/` baseline is retained for comparison. |
-| [`008_AXI2TLUL_Bridge`](008_AXI2TLUL_Bridge/spec/AXI2TLUL_Bridge_Design_Specification.md) | AXI4-to-TL-UL bridge: specification, reference-IP research, RTL, lint, constraints and verification. |
-| [`009_APB2TLUL_Bridge`](009_APB2TLUL_Bridge/README.md) | APB4 Completer to TL-UL Manager bridge specification, synthesizable RTL, and self-checking verification. |
-| [`010_Async4PhaseHandshake`](010_Async4PhaseHandshake/spec/VLSIT_ASYNC_4_PHASE_HANDSHAKE_HDS.md) | Four-phase asynchronous request/acknowledge handshake CDC IP and RTL. |
-| [`011_Async2PhaseHandshake`](011_Async2PhaseHandshake/spec/VLSIT_ASYNC_2_PHASE_HANDSHAKE_HDS.md) | Two-phase asynchronous request/acknowledge handshake CDC IP and RTL. |
-| [`012_HyperRAM_Controller`](012_HyperRAM_Controller/README.md) | AXI4 subordinate HyperRAM controller: specification, CSR workbook, controller RTL, and smoke/coverage tests. |
-| [`013_AsyncGrayCodeSync`](013_AsyncGrayCodeSync/spec/VLSIT_ASYNC_GRAY_SYNC_HDS.md) | Gray-code synchronizer for asynchronous clock-domain crossings, with RTL and a self-checking testbench. |
-| [`014_AXI4_Upsizer`](014_AXI4_Upsizer/README.md) | AXI4/AXI3 data-width upsizer: design specification, RTL profiles, constraints, waveforms, and verification. |
-| [`015_Timer`](015_Timer/README.md) | Configurable Timer with capture, compare, PWM, one-pulse, APB and DMA request/ack functions. |
-| [`016_CAN_Controller`](016_CAN_Controller/README.md) | Controller Area Network (CAN) controller and verification collateral. |
-| [`017_QSPI_Controller`](017_QSPI_Controller/README.md) | SPI controller/target and controller-only Dual/Quad/QPI IP: VLSIT HDS, CSR workbook, generated RTL, diagrams, waveforms, lint and research collateral. |
-| [`018_MKV_Block_Cipher`](018_MKV_Block_Cipher/README.md) | Block-cipher IP supporting the repository's MKV design profiles and verification collateral. |
-| [`019_SHA2_SHA3_Hash`](019_SHA2_SHA3_Hash/spec/VLSIT_SHA2_SHA3_HASH_HDS.md) | SHA-2/SHA-3 hashing RTL with APB/AXI interfaces, CSR and DMA options, and a full regression suite. |
-| [`020_WDT`](020_WDT/spec/VLSIT_WDT_HDS.md) | Watchdog timer RTL and design specification. |
-| [`021_UART`](021_UART/rtl/filelist.f) | UART RTL and its simulator-specific verification flow. |
-| [`022_APB_I2S`](022_APB_I2S/README.md) | APB-controlled Inter-IC Sound (I2S) audio interface IP. |
-| [`023_USB20_Controller`](023_USB20_Controller/README.md) | USB 2.0 controller supporting device/host profiles, PHY interfaces, and preserved verification archives. |
-| [`024_GPIO`](024_GPIO/README.md) | General-purpose input/output (GPIO) IP with interrupt, DMA, simulation, and formal collateral. |
-| [`025_DVP_Controller`](025_DVP_Controller/README.md) | Digital Video Port (DVP) capture controller with APB4, two selectable capture paths, FIFO buffering, DMA requests, and a documented verification flow. |
-| [`026_I2C_Controller`](026_I2C_Controller/README.md) | Inter-Integrated Circuit (I2C) controller with APB control and master/slave logic. |
-| [`027_ChaCha`](027_ChaCha/README.md) | ChaCha20-Poly1305 authenticated-encryption IP: feature research, draft hardware design specification and CSR workbook; synthesizable RTL (lint clean, scratch-simulated against RFC 8439 vectors); no verification environment yet. |
-| [`028_Digital_Signature`](028_Digital_Signature/README.md) | Digital-signature IP with EdDSA/ECDSA, ML-DSA and hash-based engines, shared CSR/AXI4 control, and independent-reference verification; RSA is covered in feature research. |
+| [`001_AsyncGrayFIFO`](https://github.com/nguyenquanicd/001_AsyncGrayFIFO/blob/main/spec/AsyncGrayFIFO_Design_Specification.md) | Asynchronous FIFO for unrelated write and read clocks; Gray-pointer CDC, software-reset handshake, thresholds, and optional SRAM macro. |
+| [`002_SyncFIFO`](https://github.com/nguyenquanicd/002_SyncFIFO/blob/main/spec/SyncFIFO_Design_Specification.md) | FIFO for related synchronous clocks; optional pointer retiming and SRAM macro; supports non-power-of-two depths; specification, RTL, lint, self-checking testbench and a 264-run simulation sweep. |
+| [`003_AsyncAXI4Bridge`](https://github.com/nguyenquanicd/003_AsyncAXI4Bridge/blob/main/spec/AsyncAXI4Bridge_Design_Specification.md) | Asynchronous AXI4 bridge (five channels, one asynchronous FIFO each, optional user signals and AXI3): specification, RTL, verification and waveforms. |
+| [`004_CRC`](https://github.com/nguyenquanicd/004_CRC/blob/main/rtl/filelist.f) | Five independent CRC implementations with different data rates, latency, and feature sets. See the comparison below. |
+| [`005_AsyncAPBBridge`](https://github.com/nguyenquanicd/005_AsyncAPBBridge/blob/main/spec/AsyncAPBBridge_Design_Specification.md) | Asynchronous APB bridge (two-phase or four-phase handshake, APB4/APB5): specification, RTL, constraints, verification and waveforms. |
+| [`006_AHB2AXI_Bridge`](https://github.com/nguyenquanicd/006_AHB2AXI_Bridge/blob/main/README.md) | AHB-to-AXI bridge: specification, protocol references, RTL and verification. |
+| [`007_AXI2APB_Bridge`](https://github.com/nguyenquanicd/007_AXI2APB_Bridge/blob/main/README.md) | AXI4 Subordinate to APB4 Manager bridge; `rtl/` is the rule-compliant source set. The earlier `rtl/` baseline is retained for comparison. |
+| [`008_AXI2TLUL_Bridge`](https://github.com/nguyenquanicd/008_AXI2TLUL_Bridge/blob/main/spec/AXI2TLUL_Bridge_Design_Specification.md) | AXI4-to-TL-UL bridge: specification, reference-IP research, RTL, lint, constraints and verification. |
+| [`009_APB2TLUL_Bridge`](https://github.com/nguyenquanicd/009_APB2TLUL_Bridge/blob/main/README.md) | APB4 Completer to TL-UL Manager bridge specification, synthesizable RTL, and self-checking verification. |
+| [`010_Async4PhaseHandshake`](https://github.com/nguyenquanicd/010_Async4PhaseHandshake/blob/main/spec/VLSIT_ASYNC_4_PHASE_HANDSHAKE_HDS.md) | Four-phase asynchronous request/acknowledge handshake CDC IP and RTL. |
+| [`011_Async2PhaseHandshake`](https://github.com/nguyenquanicd/011_Async2PhaseHandshake/blob/main/spec/VLSIT_ASYNC_2_PHASE_HANDSHAKE_HDS.md) | Two-phase asynchronous request/acknowledge handshake CDC IP and RTL. |
+| [`012_HyperRAM_Controller`](https://github.com/nguyenquanicd/012_HyperRAM_Controller/blob/main/README.md) | AXI4 subordinate HyperRAM controller: specification, CSR workbook, controller RTL, and smoke/coverage tests. |
+| [`013_AsyncGrayCodeSync`](https://github.com/nguyenquanicd/013_AsyncGrayCodeSync/blob/main/spec/VLSIT_ASYNC_GRAY_SYNC_HDS.md) | Gray-code synchronizer for asynchronous clock-domain crossings, with RTL and a self-checking testbench. |
+| [`014_AXI4_Upsizer`](https://github.com/nguyenquanicd/014_AXI4_Upsizer/blob/main/README.md) | AXI4/AXI3 data-width upsizer: design specification, RTL profiles, constraints, waveforms, and verification. |
+| [`015_Timer`](https://github.com/nguyenquanicd/015_Timer/blob/main/README.md) | Configurable Timer with capture, compare, PWM, one-pulse, APB and DMA request/ack functions. |
+| [`016_CAN_Controller`](https://github.com/nguyenquanicd/016_CAN_Controller/blob/main/README.md) | Controller Area Network (CAN) controller and verification collateral. |
+| [`017_QSPI_Controller`](https://github.com/nguyenquanicd/017_QSPI_Controller/blob/main/README.md) | SPI controller/target and controller-only Dual/Quad/QPI IP: VLSIT HDS, CSR workbook, generated RTL, diagrams, waveforms, lint and research collateral. |
+| [`018_MKV_Block_Cipher`](https://github.com/nguyenquanicd/018_MKV_Block_Cipher/blob/main/README.md) | Block-cipher IP supporting the repository's MKV design profiles and verification collateral. |
+| [`019_SHA2_SHA3_Hash`](https://github.com/nguyenquanicd/019_SHA2_SHA3_Hash/blob/main/spec/VLSIT_SHA2_SHA3_HASH_HDS.md) | SHA-2/SHA-3 hashing RTL with APB/AXI interfaces, CSR and DMA options, and a full regression suite. |
+| [`020_WDT`](https://github.com/nguyenquanicd/020_WDT/blob/main/spec/VLSIT_WDT_HDS.md) | Watchdog timer RTL and design specification. |
+| [`021_UART`](https://github.com/nguyenquanicd/021_UART/blob/main/rtl/filelist.f) | UART RTL and its simulator-specific verification flow. |
+| [`022_APB_I2S`](https://github.com/nguyenquanicd/022_APB_I2S/blob/main/README.md) | APB-controlled Inter-IC Sound (I2S) audio interface IP. |
+| [`023_USB20_Controller`](https://github.com/nguyenquanicd/023_USB20_Controller/blob/main/README.md) | USB 2.0 controller supporting device/host profiles, PHY interfaces, and preserved verification archives. |
+| [`024_GPIO`](https://github.com/nguyenquanicd/024_GPIO/blob/main/README.md) | General-purpose input/output (GPIO) IP with interrupt, DMA, simulation, and formal collateral. |
+| [`025_DVP_Controller`](https://github.com/nguyenquanicd/025_DVP_Controller/blob/main/README.md) | Digital Video Port (DVP) capture controller with APB4, two selectable capture paths, FIFO buffering, DMA requests, and a documented verification flow. |
+| [`026_I2C_Controller`](https://github.com/nguyenquanicd/026_I2C_Controller/blob/main/README.md) | Inter-Integrated Circuit (I2C) controller with APB control and master/slave logic. |
+| [`027_ChaCha`](https://github.com/nguyenquanicd/027_ChaCha/blob/main/README.md) | ChaCha20-Poly1305 authenticated-encryption IP: feature research, draft hardware design specification and CSR workbook; synthesizable RTL (lint clean, scratch-simulated against RFC 8439 vectors); no verification environment yet. |
+| [`028_Digital_Signature`](https://github.com/nguyenquanicd/028_Digital_Signature/blob/main/README.md) | Digital-signature IP with EdDSA/ECDSA, ML-DSA and hash-based engines, shared CSR/AXI4 control, and independent-reference verification; RSA is covered in feature research. |
 
 The block diagram in section 5.2 of each specification is a draw.io diagram (`spec/figures/*.drawio`, VLSIT symbol library) with an SVG rendering, made by `vlsit_spec_diagram.py` of the skill `vlsit-asic-ip-microspec` from the JSON diagram spec beside it.
 
@@ -243,27 +243,27 @@ Thư mục này chứa các khối RTL ASIC dùng chung, mô hình cell ví dụ
 | Thư mục | Nội dung |
 |---|---|
 | [`000_Common`](000_Common/README.md) | Wrapper dùng chung cho reset synchronizer, tie-off và FIFO memory macro; `rtl_cells` có 52 cell logic/sequential/clock/tie, 8 mô hình synchronizer và 1 mô hình SRAM. |
-| [`001_AsyncGrayFIFO`](001_AsyncGrayFIFO/spec/AsyncGrayFIFO_Design_Specification.md) | FIFO bất đồng bộ cho write/read clock độc lập; CDC bằng Gray pointer, software-reset handshake, threshold và tùy chọn SRAM macro. |
-| [`002_SyncFIFO`](002_SyncFIFO/spec/SyncFIFO_Design_Specification.md) | FIFO cho các clock đồng bộ có quan hệ thời gian; tùy chọn retime pointer và SRAM macro; hỗ trợ depth không phải lũy thừa của 2; có đặc tả, RTL, lint, testbench tự kiểm và bộ mô phỏng 264 lượt. |
-| [`003_AsyncAXI4Bridge`](003_AsyncAXI4Bridge/spec/AsyncAXI4Bridge_Design_Specification.md) | Bridge AXI4 bất đồng bộ (năm kênh, mỗi kênh một FIFO bất đồng bộ, tùy chọn user signal và AXI3): đặc tả, RTL, verification và waveform. |
-| [`004_CRC`](004_CRC/rtl/filelist.f) | Năm cách hiện thực CRC độc lập, khác nhau về tốc độ xử lý dữ liệu, latency và tính năng. Xem bảng so sánh bên dưới. |
-| [`005_AsyncAPBBridge`](005_AsyncAPBBridge/spec/AsyncAPBBridge_Design_Specification.md) | Bridge APB bất đồng bộ (handshake hai pha hoặc bốn pha, APB4/APB5): đặc tả, RTL, constraint, verification và waveform. |
-| [`006_AHB2AXI_Bridge`](006_AHB2AXI_Bridge/README.md) | Bridge AHB sang AXI: đặc tả, tài liệu chuẩn giao thức, RTL và verification. |
-| [`007_AXI2APB_Bridge`](007_AXI2APB_Bridge/README.md) | Bridge AXI4 Subordinate sang APB4 Manager; `rtl/` là bộ RTL theo rule, `rtl/` cũ được giữ để đối chiếu. |
-| [`008_AXI2TLUL_Bridge`](008_AXI2TLUL_Bridge/spec/AXI2TLUL_Bridge_Design_Specification.md) | Bridge AXI4 sang TL-UL: đặc tả, nghiên cứu IP tham khảo, RTL, lint, constraint và verification. |
-| [`009_APB2TLUL_Bridge`](009_APB2TLUL_Bridge/README.md) | Đặc tả, RTL tổng hợp được và verification tự kiểm cho bridge APB4 Completer sang TL-UL Manager. |
-| [`010_Async4PhaseHandshake`](010_Async4PhaseHandshake/spec/VLSIT_ASYNC_4_PHASE_HANDSHAKE_HDS.md) | IP CDC handshake bất đồng bộ request/acknowledge bốn pha và RTL. |
-| [`011_Async2PhaseHandshake`](011_Async2PhaseHandshake/spec/VLSIT_ASYNC_2_PHASE_HANDSHAKE_HDS.md) | IP CDC handshake bất đồng bộ request/acknowledge hai pha và RTL. |
-| [`012_HyperRAM_Controller`](012_HyperRAM_Controller/README.md) | Bộ điều khiển HyperRAM AXI4 subordinate: đặc tả, workbook CSR, RTL controller, smoke test và coverage. |
-| [`013_AsyncGrayCodeSync`](013_AsyncGrayCodeSync/spec/VLSIT_ASYNC_GRAY_SYNC_HDS.md) | Bộ đồng bộ Gray-code cho CDC giữa các clock bất đồng bộ, có RTL và testbench tự kiểm. |
-| [`014_AXI4_Upsizer`](014_AXI4_Upsizer/README.md) | Bộ tăng độ rộng dữ liệu AXI4/AXI3: đặc tả thiết kế, các profile RTL, constraint, waveform và verification. |
-| [`015_Timer`](015_Timer/README.md) | Timer hỗ trợ capture, compare, PWM, one-pulse, APB và DMA req/ack. |
-| [`017_QSPI_Controller`](017_QSPI_Controller/README.md) | IP SPI controller/target và Dual/Quad/QPI chỉ ở controller: HDS VLSIT, workbook CSR, RTL, sơ đồ, waveform, lint và tài liệu nghiên cứu. |
-| [`019_SHA2_SHA3_Hash`](019_SHA2_SHA3_Hash/spec/VLSIT_SHA2_SHA3_HASH_HDS.md) | RTL SHA-2/SHA-3 với giao tiếp APB/AXI, tùy chọn CSR/DMA và regression toàn diện. |
-| [`020_WDT`](020_WDT/spec/VLSIT_WDT_HDS.md) | RTL watchdog timer và đặc tả thiết kế. |
-| [`021_UART`](021_UART/rtl/filelist.f) | RTL UART và flow verification phụ thuộc simulator. |
-| [`027_ChaCha`](027_ChaCha/README.md) | IP mã hóa xác thực ChaCha20-Poly1305: nghiên cứu tính năng, bản nháp đặc tả thiết kế phần cứng và workbook CSR; RTL tổng hợp được (lint sạch, mô phỏng thử với vector RFC 8439); chưa có môi trường verification. |
-| [`028_Digital_Signature`](028_Digital_Signature/README.md) | IP chữ ký số với engine EdDSA/ECDSA, ML-DSA và chữ ký dựa trên hash, điều khiển CSR/AXI4 dùng chung và kiểm chứng bằng tham chiếu độc lập; RSA được nêu trong nghiên cứu tính năng. |
+| [`001_AsyncGrayFIFO`](https://github.com/nguyenquanicd/001_AsyncGrayFIFO/blob/main/spec/AsyncGrayFIFO_Design_Specification.md) | FIFO bất đồng bộ cho write/read clock độc lập; CDC bằng Gray pointer, software-reset handshake, threshold và tùy chọn SRAM macro. |
+| [`002_SyncFIFO`](https://github.com/nguyenquanicd/002_SyncFIFO/blob/main/spec/SyncFIFO_Design_Specification.md) | FIFO cho các clock đồng bộ có quan hệ thời gian; tùy chọn retime pointer và SRAM macro; hỗ trợ depth không phải lũy thừa của 2; có đặc tả, RTL, lint, testbench tự kiểm và bộ mô phỏng 264 lượt. |
+| [`003_AsyncAXI4Bridge`](https://github.com/nguyenquanicd/003_AsyncAXI4Bridge/blob/main/spec/AsyncAXI4Bridge_Design_Specification.md) | Bridge AXI4 bất đồng bộ (năm kênh, mỗi kênh một FIFO bất đồng bộ, tùy chọn user signal và AXI3): đặc tả, RTL, verification và waveform. |
+| [`004_CRC`](https://github.com/nguyenquanicd/004_CRC/blob/main/rtl/filelist.f) | Năm cách hiện thực CRC độc lập, khác nhau về tốc độ xử lý dữ liệu, latency và tính năng. Xem bảng so sánh bên dưới. |
+| [`005_AsyncAPBBridge`](https://github.com/nguyenquanicd/005_AsyncAPBBridge/blob/main/spec/AsyncAPBBridge_Design_Specification.md) | Bridge APB bất đồng bộ (handshake hai pha hoặc bốn pha, APB4/APB5): đặc tả, RTL, constraint, verification và waveform. |
+| [`006_AHB2AXI_Bridge`](https://github.com/nguyenquanicd/006_AHB2AXI_Bridge/blob/main/README.md) | Bridge AHB sang AXI: đặc tả, tài liệu chuẩn giao thức, RTL và verification. |
+| [`007_AXI2APB_Bridge`](https://github.com/nguyenquanicd/007_AXI2APB_Bridge/blob/main/README.md) | Bridge AXI4 Subordinate sang APB4 Manager; `rtl/` là bộ RTL theo rule, `rtl/` cũ được giữ để đối chiếu. |
+| [`008_AXI2TLUL_Bridge`](https://github.com/nguyenquanicd/008_AXI2TLUL_Bridge/blob/main/spec/AXI2TLUL_Bridge_Design_Specification.md) | Bridge AXI4 sang TL-UL: đặc tả, nghiên cứu IP tham khảo, RTL, lint, constraint và verification. |
+| [`009_APB2TLUL_Bridge`](https://github.com/nguyenquanicd/009_APB2TLUL_Bridge/blob/main/README.md) | Đặc tả, RTL tổng hợp được và verification tự kiểm cho bridge APB4 Completer sang TL-UL Manager. |
+| [`010_Async4PhaseHandshake`](https://github.com/nguyenquanicd/010_Async4PhaseHandshake/blob/main/spec/VLSIT_ASYNC_4_PHASE_HANDSHAKE_HDS.md) | IP CDC handshake bất đồng bộ request/acknowledge bốn pha và RTL. |
+| [`011_Async2PhaseHandshake`](https://github.com/nguyenquanicd/011_Async2PhaseHandshake/blob/main/spec/VLSIT_ASYNC_2_PHASE_HANDSHAKE_HDS.md) | IP CDC handshake bất đồng bộ request/acknowledge hai pha và RTL. |
+| [`012_HyperRAM_Controller`](https://github.com/nguyenquanicd/012_HyperRAM_Controller/blob/main/README.md) | Bộ điều khiển HyperRAM AXI4 subordinate: đặc tả, workbook CSR, RTL controller, smoke test và coverage. |
+| [`013_AsyncGrayCodeSync`](https://github.com/nguyenquanicd/013_AsyncGrayCodeSync/blob/main/spec/VLSIT_ASYNC_GRAY_SYNC_HDS.md) | Bộ đồng bộ Gray-code cho CDC giữa các clock bất đồng bộ, có RTL và testbench tự kiểm. |
+| [`014_AXI4_Upsizer`](https://github.com/nguyenquanicd/014_AXI4_Upsizer/blob/main/README.md) | Bộ tăng độ rộng dữ liệu AXI4/AXI3: đặc tả thiết kế, các profile RTL, constraint, waveform và verification. |
+| [`015_Timer`](https://github.com/nguyenquanicd/015_Timer/blob/main/README.md) | Timer hỗ trợ capture, compare, PWM, one-pulse, APB và DMA req/ack. |
+| [`017_QSPI_Controller`](https://github.com/nguyenquanicd/017_QSPI_Controller/blob/main/README.md) | IP SPI controller/target và Dual/Quad/QPI chỉ ở controller: HDS VLSIT, workbook CSR, RTL, sơ đồ, waveform, lint và tài liệu nghiên cứu. |
+| [`019_SHA2_SHA3_Hash`](https://github.com/nguyenquanicd/019_SHA2_SHA3_Hash/blob/main/spec/VLSIT_SHA2_SHA3_HASH_HDS.md) | RTL SHA-2/SHA-3 với giao tiếp APB/AXI, tùy chọn CSR/DMA và regression toàn diện. |
+| [`020_WDT`](https://github.com/nguyenquanicd/020_WDT/blob/main/spec/VLSIT_WDT_HDS.md) | RTL watchdog timer và đặc tả thiết kế. |
+| [`021_UART`](https://github.com/nguyenquanicd/021_UART/blob/main/rtl/filelist.f) | RTL UART và flow verification phụ thuộc simulator. |
+| [`027_ChaCha`](https://github.com/nguyenquanicd/027_ChaCha/blob/main/README.md) | IP mã hóa xác thực ChaCha20-Poly1305: nghiên cứu tính năng, bản nháp đặc tả thiết kế phần cứng và workbook CSR; RTL tổng hợp được (lint sạch, mô phỏng thử với vector RFC 8439); chưa có môi trường verification. |
+| [`028_Digital_Signature`](https://github.com/nguyenquanicd/028_Digital_Signature/blob/main/README.md) | IP chữ ký số với engine EdDSA/ECDSA, ML-DSA và chữ ký dựa trên hash, điều khiển CSR/AXI4 dùng chung và kiểm chứng bằng tham chiếu độc lập; RSA được nêu trong nghiên cứu tính năng. |
 
 Sơ đồ khối ở mục 5.2 của mỗi đặc tả là sơ đồ draw.io (`spec/figures/*.drawio`, thư viện symbol VLSIT) kèm bản SVG, do `vlsit_spec_diagram.py` của skill `vlsit-asic-ip-microspec` tạo từ file JSON mô tả sơ đồ nằm cạnh.
 
