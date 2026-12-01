@@ -1,6 +1,23 @@
 # VLSIT Common RTL
 
-See the [reorganization report](REORGANIZATION_REPORT.md) for the current migration status and validation limits.
+## Repository layout / Tổ chức repository
+
+This repository keeps 000_Common/ and pins each IP directory from 001_* through 028_* as an independent Git submodule. The IP source repositories use the same directory names so existing cross-IP filelists and relative paths continue to resolve after all submodules are checked out.
+
+Clone the complete repository:
+
+    git clone --recurse-submodules https://github.com/nguyenquanicd/VLSIT_OPEN_IP_CORE.git
+    python scripts/checkout_submodules.py
+
+The default command checks out the exact submodule commits recorded by this superproject. To advance every module to the latest commit on its configured main branch, run:
+
+    python scripts/checkout_submodules.py --latest
+
+--latest updates the working trees while the superproject continues to record pinned commits. Add --stage to stage the updated gitlink pointers for review and commit; the script never commits or pushes automatically.
+
+Repo này giữ 000_Common/; mỗi IP từ 001_* đến 028_* là một Git submodule độc lập và được ghim vào commit cụ thể trong repo tổng. Tên thư mục IP được giữ nguyên để các filelist và đường dẫn tương đối giữa IP tiếp tục hoạt động khi checkout đủ submodule.
+
+Dùng git clone --recurse-submodules để clone đầy đủ. Lệnh python scripts/checkout_submodules.py checkout đúng commit đã ghim; thêm --latest để cập nhật cây làm việc lên commit mới nhất của nhánh main đã cấu hình. Dùng thêm --stage để stage các gitlink thay đổi cho review và commit. Script không tự commit hoặc push.
 
 ## Standard IP organization and directory rules
 
@@ -74,8 +91,6 @@ Each per-IP LICENSE includes the full Apache-2.0 text, preserves upstream source
 | [027_ChaCha](027_ChaCha/README.md) | ChaCha20-Poly1305 authenticated-encryption IP: feature research, draft hardware design specification and CSR workbook; synthesizable RTL (lint clean, scratch-simulated against RFC 8439 vectors); no verification environment yet. |
 
 ## Quy tắc tổ chức thư mục IP
-
-Xem [báo cáo tổ chức lại](REORGANIZATION_REPORT.md) để biết tiến độ chuyển đổi và giới hạn kiểm tra.
 
 Mỗi thư mục đánh số là một IP; `000_Common/` là thư mục thư viện dùng chung và được miễn cấu trúc mẫu IP. Trong mỗi IP, giữ các thư mục chức năng chuẩn: `spec` (gồm README và `spec/figures/`), `rtl`, `lint`, `cdc`, `rdc`, `sdc`, `syn`, `research`, `verification`, `review` và `archive`. Không tạo `figures/` hoặc `sim/` ở cấp IP; mọi mô phỏng nằm trong `verification/sim/`.
 
