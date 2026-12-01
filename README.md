@@ -89,6 +89,7 @@ Each per-IP LICENSE includes the full Apache-2.0 text, preserves upstream source
 | [025_DVP_Controller](025_DVP_Controller/README.md) | Digital Video Port (DVP) capture controller with APB4, continuous/gated PCLK capture, specification, verification, research, and review collateral. |
 | [026_I2C_Controller](026_I2C_Controller/README.md) | Inter-Integrated Circuit (I2C) controller with APB control, master/slave logic, DMA crossing, RTL, and verification collateral. |
 | [027_ChaCha](027_ChaCha/README.md) | ChaCha20-Poly1305 authenticated-encryption IP: feature research, draft hardware design specification and CSR workbook; synthesizable RTL (lint clean, scratch-simulated against RFC 8439 vectors); no verification environment yet. |
+| [028_Digital_Signature](028_Digital_Signature/README.md) | Digital-signature IP with EdDSA/ECDSA, ML-DSA and hash-based engines, shared CSR/AXI4 control, and independent-reference verification; RSA is covered in feature research. |
 
 ## Quy tắc tổ chức thư mục IP
 
@@ -137,6 +138,7 @@ This directory contains reusable ASIC RTL blocks, example cell models, and desig
 | [`025_DVP_Controller`](025_DVP_Controller/README.md) | Digital Video Port (DVP) capture controller with APB4, two selectable capture paths, FIFO buffering, DMA requests, and a documented verification flow. |
 | [`026_I2C_Controller`](026_I2C_Controller/README.md) | Inter-Integrated Circuit (I2C) controller with APB control and master/slave logic. |
 | [`027_ChaCha`](027_ChaCha/README.md) | ChaCha20-Poly1305 authenticated-encryption IP: feature research, draft hardware design specification and CSR workbook; synthesizable RTL (lint clean, scratch-simulated against RFC 8439 vectors); no verification environment yet. |
+| [
 
 The block diagram in section 5.2 of each specification is a draw.io diagram (`spec/figures/*.drawio`, VLSIT symbol library) with an SVG rendering, made by `vlsit_spec_diagram.py` of the skill `vlsit-asic-ip-microspec` from the JSON diagram spec beside it.
 
@@ -261,6 +263,7 @@ Thư mục này chứa các khối RTL ASIC dùng chung, mô hình cell ví dụ
 | [`020_WDT`](020_WDT/spec/VLSIT_WDT_HDS.md) | RTL watchdog timer và đặc tả thiết kế. |
 | [`021_UART`](021_UART/rtl/filelist.f) | RTL UART và flow verification phụ thuộc simulator. |
 | [`027_ChaCha`](027_ChaCha/README.md) | IP mã hóa xác thực ChaCha20-Poly1305: nghiên cứu tính năng, bản nháp đặc tả thiết kế phần cứng và workbook CSR; RTL tổng hợp được (lint sạch, mô phỏng thử với vector RFC 8439); chưa có môi trường verification. |
+`
 
 Sơ đồ khối ở mục 5.2 của mỗi đặc tả là sơ đồ draw.io (`spec/figures/*.drawio`, thư viện symbol VLSIT) kèm bản SVG, do `vlsit_spec_diagram.py` của skill `vlsit-asic-ip-microspec` tạo từ file JSON mô tả sơ đồ nằm cạnh.
 
