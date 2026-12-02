@@ -19,6 +19,20 @@ Repo này giữ 000_Common/; mỗi IP từ 001_* đến 028_* là một Git subm
 
 Dùng git clone --recurse-submodules để clone đầy đủ. Lệnh python scripts/checkout_submodules.py checkout đúng commit đã ghim; thêm --latest để cập nhật cây làm việc lên commit mới nhất của nhánh main đã cấu hình. Dùng thêm --stage để stage các gitlink thay đổi cho review và commit. Script không tự commit hoặc push.
 
+## Supporting repositories / Repo hỗ trợ
+
+The superproject also includes three independent design and generator repositories:
+
+| Superproject directory | GitHub repository | Branch for latest checkout | Purpose |
+|---|---|---|---|
+| APB-DEC-Generator | [APB-DEC-Generator](https://github.com/nguyenquanicd/APB-DEC-Generator) | master | Generates APB4 address-decoder RTL and a self-checking testbench from an Excel workbook. |
+| AES-128-256 | [AES-128-256](https://github.com/nguyenquanicd/AES-128-256) | feature/aes-gcm-acc | AES RTL variants, including the APB4/AXI4/DMA AES-GCM accelerator. |
+| APB-CSR-Generator | [CSR-Generator](https://github.com/nguyenquanicd/CSR-Generator) | main | Generates synthesizable CSR RTL for APB4, AXI4-Lite, and AHB-Lite. |
+
+Each submodule remains pinned to a commit in this repository. The branch column is the branch used by checkout_submodules.py --latest. The APB-CSR-Generator directory uses the upstream repository named CSR-Generator.
+
+Repo tổng cũng chứa ba repository thiết kế và công cụ độc lập ở trên. Mỗi submodule vẫn được ghim bằng SHA trong repo tổng; branch trong bảng là branch mà script checkout_submodules.py --latest dùng để cập nhật. Thư mục APB-CSR-Generator trỏ tới repo upstream có tên CSR-Generator.
+
 ## Standard IP organization and directory rules
 
 Each numbered directory is one IP. Keep the IP-level categories below; do not add a separate top-level `sim/` directory. `000_Common/` remains the special shared-library directory and is exempt from this IP template.
