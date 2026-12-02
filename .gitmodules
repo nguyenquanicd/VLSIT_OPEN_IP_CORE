@@ -110,3 +110,15 @@
 	path = 028_Digital_Signature
 	url = https://github.com/nguyenquanicd/028_Digital_Signature.git
 	branch = main
+[submodule "APB-DEC-Generator"]
+	path = APB-DEC-Generator
+	url = https://github.com/nguyenquanicd/APB-DEC-Generator.git
+	branch = master
+[submodule "AES-128-256"]
+	path = AES-128-256
+	url = https://github.com/nguyenquanicd/AES-128-256.git
+	branch = feature/aes-gcm-acc
+[submodule "APB-CSR-Generator"]
+	path = APB-CSR-Generator
+	url = https://github.com/nguyenquanicd/CSR-Generator.git
+	branch = main
