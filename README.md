@@ -1,8 +1,10 @@
+<p align="center"><img src="assets/logo/q3-openip.png" alt="Q3OPENIP logo" width="560"></p>
+
 # VLSIT Common RTL
 
 ## Repository layout / Tổ chức repository
 
-This repository keeps 000_Common/ and pins each IP directory from 001_* through 028_* as an independent Git submodule. The IP source repositories use the same directory names so existing cross-IP filelists and relative paths continue to resolve after all submodules are checked out.
+This repository keeps 000_Common/ and pins each IP directory from 001_* through 029_* as an independent Git submodule. The IP source repositories use the same directory names so existing cross-IP filelists and relative paths continue to resolve after all submodules are checked out.
 
 Clone the complete repository:
 
@@ -15,7 +17,7 @@ The default command checks out the exact submodule commits recorded by this supe
 
 --latest updates the working trees while the superproject continues to record pinned commits. Add --stage to stage the updated gitlink pointers for review and commit; the script never commits or pushes automatically.
 
-Repo này giữ 000_Common/; mỗi IP từ 001_* đến 028_* là một Git submodule độc lập và được ghim vào commit cụ thể trong repo tổng. Tên thư mục IP được giữ nguyên để các filelist và đường dẫn tương đối giữa IP tiếp tục hoạt động khi checkout đủ submodule.
+Repo này giữ 000_Common/; mỗi IP từ 001_* đến 029_* là một Git submodule độc lập và được ghim vào commit cụ thể trong repo tổng. Tên thư mục IP được giữ nguyên để các filelist và đường dẫn tương đối giữa IP tiếp tục hoạt động khi checkout đủ submodule.
 
 Dùng git clone --recurse-submodules để clone đầy đủ. Lệnh python scripts/checkout_submodules.py checkout đúng commit đã ghim; thêm --latest để cập nhật cây làm việc lên commit mới nhất của nhánh main đã cấu hình. Dùng thêm --stage để stage các gitlink thay đổi cho review và commit. Script không tự commit hoặc push.
 
@@ -104,6 +106,7 @@ Each per-IP LICENSE includes the full Apache-2.0 text, preserves upstream source
 | [026_I2C_Controller](https://github.com/nguyenquanicd/026_I2C_Controller/blob/main/README.md) | Inter-Integrated Circuit (I2C) controller with APB control, master/slave logic, DMA crossing, RTL, and verification collateral. |
 | [027_ChaCha](https://github.com/nguyenquanicd/027_ChaCha/blob/main/README.md) | ChaCha20-Poly1305 authenticated-encryption IP: feature research, draft hardware design specification and CSR workbook; synthesizable RTL (lint clean, scratch-simulated against RFC 8439 vectors); no verification environment yet. |
 | [028_Digital_Signature](https://github.com/nguyenquanicd/028_Digital_Signature/blob/main/README.md) | Digital-signature IP with EdDSA/ECDSA, ML-DSA and hash-based engines, shared CSR/AXI4 control, and independent-reference verification; RSA is covered in feature research. |
+| [`029_CLINT`](https://github.com/nguyenquanicd/029_CLINT/blob/main/README.md) | RISC-V CLINT/ACLINT local timer and software-interrupt IP; specification draft, no active RTL or simulation evidence yet. |
 
 ## Quy tắc tổ chức thư mục IP
 
@@ -153,6 +156,7 @@ This directory contains reusable ASIC RTL blocks, example cell models, and desig
 | [`026_I2C_Controller`](https://github.com/nguyenquanicd/026_I2C_Controller/blob/main/README.md) | Inter-Integrated Circuit (I2C) controller with APB control and master/slave logic. |
 | [`027_ChaCha`](https://github.com/nguyenquanicd/027_ChaCha/blob/main/README.md) | ChaCha20-Poly1305 authenticated-encryption IP: feature research, draft hardware design specification and CSR workbook; synthesizable RTL (lint clean, scratch-simulated against RFC 8439 vectors); no verification environment yet. |
 | [`028_Digital_Signature`](https://github.com/nguyenquanicd/028_Digital_Signature/blob/main/README.md) | Digital-signature IP with EdDSA/ECDSA, ML-DSA and hash-based engines, shared CSR/AXI4 control, and independent-reference verification; RSA is covered in feature research. |
+| [`029_CLINT`](https://github.com/nguyenquanicd/029_CLINT/blob/main/README.md) | RISC-V CLINT/ACLINT local timer and software-interrupt IP; specification draft, no active RTL or simulation evidence yet. |
 
 The block diagram in section 5.2 of each specification is a draw.io diagram (`spec/figures/*.drawio`, VLSIT symbol library) with an SVG rendering, made by `vlsit_spec_diagram.py` of the skill `vlsit-asic-ip-microspec` from the JSON diagram spec beside it.
 
@@ -163,12 +167,12 @@ Use the single canonical filelist `rtl/filelist.f` in each IP. It lists active R
 From the repository root, use GNU make (MSYS2 or Git Bash on Windows):
 
 ```sh
-make lint        # lint configured IPs 001–021 (not all 27 repository IPs)
+make lint        # lint configured IPs 001–021 (not all 29 numbered IPs)
 make regression  # run the available self-checking regressions
 make all         # run RTL rule checks, lint, and available regressions
 ```
 
-The root Makefile currently includes IPs 001–021; IPs 022–026 are organized in the repository but are not yet integrated into those aggregate targets. The Makefile supplies configurable OSS CAD Suite and VLSIT RTL-rule script paths; override `PY`, `PYTHON`, `SKILL`, or `OSSCAD` for local tool installations. Regressions are included only where a testbench or runner exists. The UART flow requires Synopsys VCS; the aggregate target reports a skip when VCS is unavailable.
+The root Makefile currently includes IPs 001–021; IPs 022–029 are organized in the repository but are not yet integrated into those aggregate targets. The Makefile supplies configurable OSS CAD Suite and VLSIT RTL-rule script paths; override `PY`, `PYTHON`, `SKILL`, or `OSSCAD` for local tool installations. Regressions are included only where a testbench or runner exists. The UART flow requires Synopsys VCS; the aggregate target reports a skip when VCS is unavailable.
 
 ### Historical verification snapshot (2026-11-15)
 
@@ -278,6 +282,7 @@ Thư mục này chứa các khối RTL ASIC dùng chung, mô hình cell ví dụ
 | [`021_UART`](https://github.com/nguyenquanicd/021_UART/blob/main/rtl/filelist.f) | RTL UART và flow verification phụ thuộc simulator. |
 | [`027_ChaCha`](https://github.com/nguyenquanicd/027_ChaCha/blob/main/README.md) | IP mã hóa xác thực ChaCha20-Poly1305: nghiên cứu tính năng, bản nháp đặc tả thiết kế phần cứng và workbook CSR; RTL tổng hợp được (lint sạch, mô phỏng thử với vector RFC 8439); chưa có môi trường verification. |
 | [`028_Digital_Signature`](https://github.com/nguyenquanicd/028_Digital_Signature/blob/main/README.md) | IP chữ ký số với engine EdDSA/ECDSA, ML-DSA và chữ ký dựa trên hash, điều khiển CSR/AXI4 dùng chung và kiểm chứng bằng tham chiếu độc lập; RSA được nêu trong nghiên cứu tính năng. |
+| [`029_CLINT`](https://github.com/nguyenquanicd/029_CLINT/blob/main/README.md) | IP timer và software-interrupt cục bộ RISC-V theo CLINT/ACLINT; đặc tả dự thảo, chưa có RTL hoạt động hay bằng chứng mô phỏng. |
 
 Sơ đồ khối ở mục 5.2 của mỗi đặc tả là sơ đồ draw.io (`spec/figures/*.drawio`, thư viện symbol VLSIT) kèm bản SVG, do `vlsit_spec_diagram.py` của skill `vlsit-asic-ip-microspec` tạo từ file JSON mô tả sơ đồ nằm cạnh.
 
@@ -293,7 +298,7 @@ make regression  # chạy các regression tự kiểm hiện có
 make all         # chạy kiểm tra rule RTL, lint và regression hiện có
 ```
 
-Makefile gốc hiện khai báo IP 001–021; các IP 022–026 đã có cấu trúc trong repository nhưng chưa được tích hợp vào các mục tiêu tổng này. Đường dẫn OSS CAD Suite và script VLSIT RTL rule có thể cấu hình qua `PY`, `PYTHON`, `SKILL` hoặc `OSSCAD`. Regression chỉ gồm thiết kế có testbench hoặc runner. Flow UART cần Synopsys VCS; mục tiêu tổng sẽ báo skip nếu không tìm thấy VCS.
+Makefile gốc hiện khai báo IP 001–021; các IP 022–029 đã có cấu trúc trong repository nhưng chưa được tích hợp vào các mục tiêu tổng này. Đường dẫn OSS CAD Suite và script VLSIT RTL rule có thể cấu hình qua `PY`, `PYTHON`, `SKILL` hoặc `OSSCAD`. Regression chỉ gồm thiết kế có testbench hoặc runner. Flow UART cần Synopsys VCS; mục tiêu tổng sẽ báo skip nếu không tìm thấy VCS.
 
 ### Ảnh chụp lịch sử trạng thái verification (2026-11-15)
 
