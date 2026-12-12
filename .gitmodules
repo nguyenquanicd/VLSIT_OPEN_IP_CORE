@@ -122,3 +122,7 @@
 	path = APB-CSR-Generator
 	url = https://github.com/nguyenquanicd/CSR-Generator.git
 	branch = main
+[submodule "030_RISCV_Debug"]
+	path = 030_RISCV_Debug
+	url = https://github.com/nguyenquanicd/030_RISCV_Debug.git
+	branch = main
