@@ -49,7 +49,7 @@ module VLSIT_CELL_SRAM_1W1R #(
 
   // Storage array and read register: resetless payload state. The FIFO consumes a word only after
   // the write pointer has proved that it was written (SEQ-04).
-  logic [DATA_W-1:0] reg_mem [0:LPARA_DEPTH-1];
+  logic [DATA_W-1:0] reg_mem [LPARA_DEPTH-1:0];
   logic [DATA_W-1:0] reg_qr;
 
   // Write port: a bit of the word is written when WEB is 0 and its BWEB bit is 0 (active-low bit
