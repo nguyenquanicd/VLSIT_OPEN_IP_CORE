@@ -7,3 +7,5 @@ m_vlsit_rst_sync.sv
 m_vlsit_tie.sv
 m_vlsit_clk_inv.sv
 m_vlsit_event_sync.sv
+m_vlsit_rst_sync_scan.sv
+m_vlsit_icg.sv
