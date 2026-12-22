@@ -131,3 +131,7 @@
 	path = 030_RISCV_Debug
 	url = https://github.com/nguyenquanicd/030_RISCV_Debug.git
 	branch = main
+[submodule "031_I3C_Controller"]
+	path = 031_I3C_Controller
+	url = https://github.com/nguyenquanicd/031_I3C_Controller.git
+	branch = main
