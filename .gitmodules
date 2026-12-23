@@ -135,3 +135,7 @@
 	path = 031_I3C_Controller
 	url = https://github.com/nguyenquanicd/031_I3C_Controller.git
 	branch = main
+[submodule "033_OSPI_Controller"]
+	path = 033_OSPI_Controller
+	url = https://github.com/nguyenquanicd/033_OSPI_Controller.git
+	branch = main
