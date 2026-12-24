@@ -41,10 +41,11 @@ Each specification link opens the file at the commit pinned by this repository.
 | [029_CLINT](https://github.com/nguyenquanicd/029_CLINT/blob/b833485c5a9c3cf02e3a238440efc25b0a8c6836/README.md) | Provides RISC-V CLINT/ACLINT timer and software interrupts for processor harts. | [Design spec](https://github.com/nguyenquanicd/029_CLINT/blob/b833485c5a9c3cf02e3a238440efc25b0a8c6836/spec/VLSIT_CLINT_ACLINT_HDS.md) |
 | [030_RISCV_Debug](https://github.com/nguyenquanicd/030_RISCV_Debug/blob/c6e15941831c3ecbf333c087b70f27db5952e019/README.md) | Connects JTAG to a RISC-V debug module with multi-hart control, abstract commands, a program buffer, and optional system-bus access. | [Design spec](https://github.com/nguyenquanicd/030_RISCV_Debug/blob/c6e15941831c3ecbf333c087b70f27db5952e019/spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md) |
 | [033_OSPI_Controller](https://github.com/nguyenquanicd/033_OSPI_Controller/blob/e86f1b6e79ac28b995834a41a4defa104eb1f767/README.md) | Provides SPI, Quad SPI, or Octal SPI controller builds selected by one parameter, with 8D-8D-8D DQS capture, AXI4 execute-in-place reads, and single-lane target mode. | [Design spec](https://github.com/nguyenquanicd/033_OSPI_Controller/blob/e86f1b6e79ac28b995834a41a4defa104eb1f767/spec/VLSIT_OSPI_CONTROLLER_HDS.md) |
+| [034_AXI4_Downsizer](https://github.com/nguyenquanicd/034_AXI4_Downsizer/blob/cea9547708cd48461c948d24cbb709e5ef8b3e9b/README.md) | Converts wider AXI4 or AXI3 data accesses into transactions on a narrower bus. | [Design spec](https://github.com/nguyenquanicd/034_AXI4_Downsizer/blob/cea9547708cd48461c948d24cbb709e5ef8b3e9b/spec/VLSIT_AXI4_DOWNSIZER_HDS/VLSIT_AXI4_DOWNSIZER_HDS.md) |
 
 ## Repository layout / Tổ chức repository
 
-This repository keeps 000_Common/ and pins each IP directory from 001_* through 031_* and 033_* as an independent Git submodule. The IP source repositories use the same directory names so existing cross-IP filelists and relative paths continue to resolve after all submodules are checked out.
+This repository keeps 000_Common/ and pins each IP directory from 001_* through 031_*, 033_* and 034_* as an independent Git submodule. The IP source repositories use the same directory names so existing cross-IP filelists and relative paths continue to resolve after all submodules are checked out.
 
 Clone the complete repository:
 
@@ -57,7 +58,7 @@ The default command checks out the exact submodule commits recorded by this supe
 
 --latest updates the working trees while the superproject continues to record pinned commits. Add --stage to stage the updated gitlink pointers for review and commit; the script never commits or pushes automatically.
 
-Repo này giữ 000_Common/; mỗi IP từ 001_* đến 031_* và 033_* là một Git submodule độc lập và được ghim vào commit cụ thể trong repo tổng. Tên thư mục IP được giữ nguyên để các filelist và đường dẫn tương đối giữa IP tiếp tục hoạt động khi checkout đủ submodule.
+Repo này giữ 000_Common/; mỗi IP từ 001_* đến 031_*, 033_* và 034_* là một Git submodule độc lập và được ghim vào commit cụ thể trong repo tổng. Tên thư mục IP được giữ nguyên để các filelist và đường dẫn tương đối giữa IP tiếp tục hoạt động khi checkout đủ submodule.
 
 Dùng git clone --recurse-submodules để clone đầy đủ. Lệnh python scripts/checkout_submodules.py checkout đúng commit đã ghim; thêm --latest để cập nhật cây làm việc lên commit mới nhất của nhánh main đã cấu hình. Dùng thêm --stage để stage các gitlink thay đổi cho review và commit. Script không tự commit hoặc push.
 
@@ -164,6 +165,7 @@ This directory contains reusable ASIC RTL blocks, example cell models, and desig
 | [`028_Digital_Signature`](https://github.com/nguyenquanicd/028_Digital_Signature/blob/main/README.md) | Digital-signature IP with EdDSA/ECDSA, ML-DSA and hash-based engines, shared CSR/AXI4 control, and independent-reference verification; RSA is covered in feature research. |
 | [`029_CLINT`](https://github.com/nguyenquanicd/029_CLINT/blob/main/README.md) | RISC-V CLINT/ACLINT local timer and software-interrupt IP; specification draft, no active RTL or simulation evidence yet. |
 | [`033_OSPI_Controller`](https://github.com/nguyenquanicd/033_OSPI_Controller/blob/main/README.md) | SPI/QSPI/OSPI controller derived from 017, with `PARA_SPI_MODE` selecting the build: VLSIT HDS, CSR workbook, RTL, SDC, self-checking Icarus regressions; not signed off yet. |
+| [`034_AXI4_Downsizer`](https://github.com/nguyenquanicd/034_AXI4_Downsizer/blob/main/README.md) | AXI4/AXI3 data-width downsizer: VLSIT HDS, RTL with an AXI4 and an AXI3 top, SDC, waveforms, self-checking Verilator regression; not synthesized with a library, not signed off yet. |
 
 The block diagram in section 5.2 of each specification is a draw.io diagram (`spec/figures/*.drawio`, VLSIT symbol library) with an SVG rendering, made by `vlsit_spec_diagram.py` of the skill `vlsit-asic-ip-microspec` from the JSON diagram spec beside it.
 
@@ -291,6 +293,7 @@ Thư mục này chứa các khối RTL ASIC dùng chung, mô hình cell ví dụ
 | [`028_Digital_Signature`](https://github.com/nguyenquanicd/028_Digital_Signature/blob/main/README.md) | IP chữ ký số với engine EdDSA/ECDSA, ML-DSA và chữ ký dựa trên hash, điều khiển CSR/AXI4 dùng chung và kiểm chứng bằng tham chiếu độc lập; RSA được nêu trong nghiên cứu tính năng. |
 | [`029_CLINT`](https://github.com/nguyenquanicd/029_CLINT/blob/main/README.md) | IP timer và software-interrupt cục bộ RISC-V theo CLINT/ACLINT; đặc tả dự thảo, chưa có RTL hoạt động hay bằng chứng mô phỏng. |
 | [`033_OSPI_Controller`](https://github.com/nguyenquanicd/033_OSPI_Controller/blob/main/README.md) | Controller SPI/QSPI/OSPI kế thừa từ 017, chọn cấu hình bằng `PARA_SPI_MODE`: HDS VLSIT, workbook CSR, RTL, SDC, regression tự kiểm chạy bằng Icarus; chưa sign-off. |
+| [`034_AXI4_Downsizer`](https://github.com/nguyenquanicd/034_AXI4_Downsizer/blob/main/README.md) | Bộ giảm độ rộng dữ liệu AXI4/AXI3: HDS VLSIT, RTL có một top AXI4 và một top AXI3, SDC, waveform, regression tự kiểm chạy bằng Verilator; chưa tổng hợp với thư viện cell, chưa sign-off. |
 
 Sơ đồ khối ở mục 5.2 của mỗi đặc tả là sơ đồ draw.io (`spec/figures/*.drawio`, thư viện symbol VLSIT) kèm bản SVG, do `vlsit_spec_diagram.py` của skill `vlsit-asic-ip-microspec` tạo từ file JSON mô tả sơ đồ nằm cạnh.
 
