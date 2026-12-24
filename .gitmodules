@@ -139,3 +139,7 @@
 	path = 033_OSPI_Controller
 	url = https://github.com/nguyenquanicd/033_OSPI_Controller.git
 	branch = main
+[submodule "034_AXI4_Downsizer"]
+	path = 034_AXI4_Downsizer
+	url = https://github.com/nguyenquanicd/034_AXI4_Downsizer.git
+	branch = main
