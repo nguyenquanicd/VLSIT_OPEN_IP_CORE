@@ -143,3 +143,7 @@
 	path = 034_AXI4_Downsizer
 	url = https://github.com/nguyenquanicd/034_AXI4_Downsizer.git
 	branch = main
+[submodule "035_H264_H265_Encoder"]
+	path = 035_H264_H265_Encoder
+	url = https://github.com/nguyenquanicd/035_H264_H265_Encoder.git
+	branch = main
