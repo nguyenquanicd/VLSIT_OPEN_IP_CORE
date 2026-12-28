@@ -39,6 +39,7 @@ Run the tests with `python cell_tests/run_cell_tests.py` (needs `iverilog`/`vvp`
 | `m_vlsit_tie` | Tie-off of a selectable width and value, one `VLSIT_CELL_TIEH` or `VLSIT_CELL_TIEL` per bit. Simulation branch: constant | `PARA_TIE_WIDTH` (1 to 32), `PARA_TIE_VALUE` |
 | `m_vlsit_rst_sync_scan` | Reset synchronizer with scan bypass: `m_vlsit_rst_sync` (unchanged) followed by `VLSIT_CELL_MUX2` (`u_dont_touch_scan_mux`); `i_scan_mode = 1` selects `i_rst_n_src`, so that the internal reset is controllable in scan test. `i_scan_mode` is static; tie it to 0 without scan | `PARA_RST_SYNC_TYPE` as `m_vlsit_rst_sync` |
 | `m_vlsit_icg` | Integrated clock gate with test enable, `o_gclk = i_clk & latch(i_en \| i_test_en)`, one `VLSIT_CELL_ICG` (`u_dont_touch_icg`). Simulation branch: latch transparent while the clock is low and AND gate. Connect `i_test_en` to the scan enable; tie it to 0 without scan | None |
+| `m_vlsit_afifo_ram_macro` | Wrapper of the dual-clock SRAM macro `VLSIT_CELL_SRAM_1W1R`, read latency one read-clock cycle. Any depth of 2 or more: a power of 2 uses the full address range, another depth passes the exact number of words to the macro (`NUM_WORDS`). Addresses at or above the depth are illegal. Test: `lib_tests/tb_afifo_ram_macro.sv` | `PARA_AFIFO_DEPTH`, `PARA_AFIFO_DATA_W` |
 
 Run `python lib_tests/run_lib_tests.py` (needs `iverilog`/`vvp` on PATH).
 

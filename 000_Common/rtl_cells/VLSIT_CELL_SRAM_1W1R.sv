@@ -18,12 +18,15 @@
  *                REB = 0, QR takes the word at AR (latency of one CLKR cycle); QR keeps its value
  *                while REB = 1. A read of the address that is written at the same edge returns
  *                the old word. The array has no reset.
+ *                NUM_WORDS sets the exact number of words; the default is the full address range
+ *                of ADDR_W. An address of NUM_WORDS or above is illegal: a write there changes no
+ *                word and the read data is undefined.
  */
 `timescale 1ns/1ps
 
 module VLSIT_CELL_SRAM_1W1R #(
   // Parameter Description: address width of the macro. The number of words is 2 to the power of
-  // this value.
+  // this value, unless NUM_WORDS sets a smaller number.
   // Parameter values: 1 or more; default is 3.
   // Parameter unit: bit
   parameter logic [31:0] ADDR_W = 3,
@@ -31,7 +34,11 @@ module VLSIT_CELL_SRAM_1W1R #(
   // Parameter values: 1 or more; default is 8.
   // Parameter unit: bit
   parameter logic [31:0] DATA_W = 8,
-  localparam logic [31:0] LPARA_DEPTH = 32'd1 << ADDR_W
+  // Parameter Description: exact number of words of the macro.
+  // Parameter values: 2 to the power of (ADDR_W - 1) plus 1, up to 2 to the power of ADDR_W;
+  // default is 2 to the power of ADDR_W.
+  // Parameter unit: count
+  parameter logic [31:0] NUM_WORDS = 32'd1 << ADDR_W
 ) (
   // Write port
   input  wire               CLKW,
@@ -49,7 +56,7 @@ module VLSIT_CELL_SRAM_1W1R #(
 
   // Storage array and read register: resetless payload state. The FIFO consumes a word only after
   // the write pointer has proved that it was written (SEQ-04).
-  logic [DATA_W-1:0] reg_mem [LPARA_DEPTH-1:0];
+  logic [DATA_W-1:0] reg_mem [NUM_WORDS-1:0];
   logic [DATA_W-1:0] reg_qr;
 
   // Write port: a bit of the word is written when WEB is 0 and its BWEB bit is 0 (active-low bit
