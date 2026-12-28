@@ -147,3 +147,7 @@
 	path = 035_H264_H265_Encoder
 	url = https://github.com/nguyenquanicd/035_H264_H265_Encoder.git
 	branch = main
+[submodule "032_CAN_XL_Controller"]
+	path = 032_CAN_XL_Controller
+	url = https://github.com/nguyenquanicd/032_CAN_XL_Controller.git
+	branch = main
