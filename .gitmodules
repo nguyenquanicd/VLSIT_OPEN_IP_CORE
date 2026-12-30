@@ -151,3 +151,7 @@
 	path = VLSIT_RISCV_CPU
 	url = https://github.com/nguyenquanicd/VLSIT_RISCV_CPU.git
 	branch = main
+[submodule "036_AXI4_SRAM_Controller"]
+	path = 036_AXI4_SRAM_Controller
+	url = https://github.com/nguyenquanicd/AXI4-SRAM-CONTROLLER.git
+	branch = main
