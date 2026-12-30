@@ -2,6 +2,20 @@
 
 # VLSIT Common RTL
 
+## VLSIT Open IP Core
+
+VLSIT Open IP Core is building a library of **free, open-source RTL cores for real-world ASIC products**. The project aims to give ASIC developers reusable building blocks so they can spend less time developing common IP from scratch and more time designing their systems.
+
+Each RTL core in this repository is developed using one of three AI-assisted RTL generation workflows.
+
+1. [ASIC AI Skills](https://github.com/nguyenquanicd/VLSIT_ASIC_SOC_AI_SKILLS)
+2. [AI RTL Generation Flow](https://github.com/nguyenquanicd/VLSIT_RTL_Generator_AI_Flow)
+3. [Q3TUI for RTL Generation](https://github.com/nguyenquanicd/VLSIT_Q3TUI_ASIC_AI_FLOW)
+
+**Verification is ongoing.** Try the cores in your designs and share feedback or report bugs through [GitHub Issues](https://github.com/nguyenquanicd/VLSIT_OPEN_IP_CORE/issues). Include the IP configuration and steps to reproduce the issue so the team can investigate and fix it.
+
+If your ASIC project needs a core that is missing from the library, open an issue with the IP you need, its intended use, and its key requirements. Your suggestions help the team prioritize which cores to develop next.
+
 ## IP catalog / Danh mục IP
 
 Reusable hardware IP for data buffering, bus bridges, memory, peripherals, cryptography, and RISC-V systems. Shared RTL wrappers and cell models are in [000_Common](000_Common/README.md).
