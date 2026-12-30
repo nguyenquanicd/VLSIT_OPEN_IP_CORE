@@ -147,3 +147,7 @@
 	path = 032_CAN_XL_Controller
 	url = https://github.com/nguyenquanicd/032_CAN_XL_Controller.git
 	branch = main
+[submodule "VLSIT_RISCV_CPU"]
+	path = VLSIT_RISCV_CPU
+	url = https://github.com/nguyenquanicd/VLSIT_RISCV_CPU.git
+	branch = main
