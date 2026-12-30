@@ -85,8 +85,3 @@ tmp/
 !**/synthesis/**/*.cmd
 !**/synthesis/**/*.mk
 !**/synthesis/**/Makefile
-
-# Ignore the LEGACY folder in any letter case (name given by the user)
-[Ff][Tt][Ee][Ll]/
-[Ff][Tt][Ee][Ll]/
-[Ff][Tt][Ee][Ll]/
