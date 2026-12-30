@@ -2,9 +2,9 @@
 SHELL := /usr/bin/sh
 .DEFAULT_GOAL := help
 
-PY ?= C:/Users/PC/AppData/Local/Programs/Python/Python312/python.exe
+PY ?= python
 PYTHON ?= $(PY)
-SKILL ?= C:/Users/PC/.codex/skills/vlsit-rtl-generator/scripts
+SKILL ?= $(HOME)/.codex/skills/vlsit-rtl-generator/scripts
 OSSCAD ?= C:/Tools/oss-cad-suite
 
 OSSCAD_P := $(or $(shell cygpath -u "$(OSSCAD)" 2>/dev/null),$(OSSCAD))

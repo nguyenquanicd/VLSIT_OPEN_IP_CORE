@@ -85,3 +85,4 @@ tmp/
 !**/synthesis/**/*.cmd
 !**/synthesis/**/*.mk
 !**/synthesis/**/Makefile
+/029_CLINT/
