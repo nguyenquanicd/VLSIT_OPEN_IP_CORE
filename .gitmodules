@@ -155,7 +155,7 @@
 	path = 036_AXI4_SRAM_Controller
 	url = https://github.com/nguyenquanicd/AXI4-SRAM-CONTROLLER.git
 	branch = main
-[submodule "037_H264_H265_decoder"]
-	path = 037_H264_H265_decoder
+[submodule "037_H264_H265_Decoder"]
+	path = 037_H264_H265_Decoder
 	url = https://github.com/nguyenquanicd/H264_H265_Decoder.git
 	branch = main
