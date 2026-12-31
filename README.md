@@ -58,10 +58,11 @@ Each specification link opens the file at the commit pinned by this repository.
 | [034_AXI4_Downsizer](https://github.com/nguyenquanicd/034_AXI4_Downsizer/blob/61e681017f571cf02e336041d89ffecec032e73a/README.md) | Converts wider AXI4 or AXI3 data accesses into transactions on a narrower bus. | [Design spec](https://github.com/nguyenquanicd/034_AXI4_Downsizer/blob/61e681017f571cf02e336041d89ffecec032e73a/spec/VLSIT_AXI4_DOWNSIZER_HDS/VLSIT_AXI4_DOWNSIZER_HDS.md) |
 | [035_H264_H265_Encoder](https://github.com/nguyenquanicd/035_H264_H265_Encoder/blob/291f7ca61e8e25011c352da32da1fbaeb72c0b4f/README.md) (private) | Encodes H.264 or H.265 video, selected for each picture, in one shared pipeline. | [Design spec](https://github.com/nguyenquanicd/035_H264_H265_Encoder/blob/291f7ca61e8e25011c352da32da1fbaeb72c0b4f/spec/VLSIT_H264_H265_ENCODER_HDS/VLSIT_H264_H265_ENCODER_HDS.md) |
 | [036_AXI4_SRAM_Controller](https://github.com/nguyenquanicd/AXI4-SRAM-CONTROLLER/blob/06208936c098181349a5865345d0d701cbf5bde6/README.md) | Connects an AXI4 manager to on-chip SRAM, in four versions; the 4th adds read-modify-write, SEC-DED ECC and optional safety mechanisms. | [Design spec (4th version)](https://github.com/nguyenquanicd/AXI4-SRAM-CONTROLLER/blob/06208936c098181349a5865345d0d701cbf5bde6/AXI_SRAM_4TH/doc/DESIGN.md) |
+| [037_H264_H265_Decoder](https://github.com/nguyenquanicd/H264_H265_Decoder/blob/65633047a05bde76d6fce8f52d61b988d7f83fbf/README.md) (private) | Unified H.264 High and H.265 Main/Main 10 decoder design for progressive 4:2:0 video. | [Design spec v1.0](https://github.com/nguyenquanicd/H264_H265_Decoder/blob/65633047a05bde76d6fce8f52d61b988d7f83fbf/spec/VLSIT_H264_H265_DECODER_HDS/VLSIT_H264_H265_DECODER_HDS.md) |
 
 ## Repository layout / Tổ chức repository
 
-This repository keeps 000_Common/ and pins each IP directory from 001_* through 031_* and 033_* through 036_* as an independent Git submodule. The IP source repositories use the same directory names, except 036_AXI4_SRAM_Controller (upstream repository AXI4-SRAM-CONTROLLER), so existing cross-IP filelists and relative paths continue to resolve after all submodules are checked out.
+This repository keeps 000_Common/ and pins each IP directory from 001_* through 031_* and 033_* through 037_* as an independent Git submodule. The IP source repositories use the same directory names, except for 036_AXI4_SRAM_Controller (AXI4-SRAM-CONTROLLER) and 037_H264_H265_Decoder (H264_H265_Decoder), so existing cross-IP filelists and relative paths continue to resolve after all submodules are checked out.
 
 Clone the complete repository:
 
@@ -74,7 +75,7 @@ The default command checks out the exact submodule commits recorded by this supe
 
 --latest updates the working trees while the superproject continues to record pinned commits. Add --stage to stage the updated gitlink pointers for review and commit; the script never commits or pushes automatically.
 
-Repo này giữ 000_Common/; mỗi IP từ 001_* đến 031_* và từ 033_* đến 036_* là một Git submodule độc lập và được ghim vào commit cụ thể trong repo tổng. Tên thư mục IP được giữ nguyên, trừ 036_AXI4_SRAM_Controller (repo gốc là AXI4-SRAM-CONTROLLER), để các filelist và đường dẫn tương đối giữa IP tiếp tục hoạt động khi checkout đủ submodule.
+Repo này giữ 000_Common/; mỗi IP từ 001_* đến 031_* và từ 033_* đến 037_* là một Git submodule độc lập và được ghim vào commit cụ thể trong repo tổng. Tên thư mục IP được giữ nguyên, trừ 036_AXI4_SRAM_Controller (AXI4-SRAM-CONTROLLER) và 037_H264_H265_Decoder (H264_H265_Decoder), để các filelist và đường dẫn tương đối giữa IP tiếp tục hoạt động khi checkout đủ submodule.
 
 Dùng git clone --recurse-submodules để clone đầy đủ. Lệnh python scripts/checkout_submodules.py checkout đúng commit đã ghim; thêm --latest để cập nhật cây làm việc lên commit mới nhất của nhánh main đã cấu hình. Dùng thêm --stage để stage các gitlink thay đổi cho review và commit. Script không tự commit hoặc push.
 
@@ -184,6 +185,7 @@ This directory contains reusable ASIC RTL blocks, example cell models, and desig
 | [`034_AXI4_Downsizer`](https://github.com/nguyenquanicd/034_AXI4_Downsizer/blob/main/README.md) | AXI4/AXI3 data-width downsizer: VLSIT HDS, RTL with an AXI4 and an AXI3 top, SDC, waveforms, self-checking Verilator regression; not synthesized with a library, not signed off yet. |
 | [`035_H264_H265_Encoder`](https://github.com/nguyenquanicd/035_H264_H265_Encoder/blob/main/README.md) | Unified H.264/H.265 video encoder (private repository): draft VLSIT HDS, CSR workbook, RTL and lint scripts; not simulated, not synthesized, not signed off yet. |
 | [`036_AXI4_SRAM_Controller`](https://github.com/nguyenquanicd/AXI4-SRAM-CONTROLLER/blob/main/README.md) | AXI4 to SRAM bridge, four versions in `AXI_SRAM_1ST` to `AXI_SRAM_4TH`; use the 4th, which adds read-modify-write, SEC-DED ECC and optional safety mechanisms: design description, RTL, Verilator testbench, 98.5 % line and 95.9 % toggle coverage; no STA, not signed off yet. |
+| [`037_H264_H265_Decoder`](https://github.com/nguyenquanicd/H264_H265_Decoder/blob/main/README.md) | Unified H.264/H.265 video decoder (private repository). The design specification, CSR workbook and research cover 1080p60 and 4K60 targets. RTL verification is pending. |
 
 The block diagram in section 5.2 of each specification is a draw.io diagram (`spec/figures/*.drawio`, VLSIT symbol library) with an SVG rendering, made by `vlsit_spec_diagram.py` of the skill `vlsit-asic-ip-microspec` from the JSON diagram spec beside it.
 
@@ -314,6 +316,7 @@ Thư mục này chứa các khối RTL ASIC dùng chung, mô hình cell ví dụ
 | [`034_AXI4_Downsizer`](https://github.com/nguyenquanicd/034_AXI4_Downsizer/blob/main/README.md) | Bộ giảm độ rộng dữ liệu AXI4/AXI3: HDS VLSIT, RTL có một top AXI4 và một top AXI3, SDC, waveform, regression tự kiểm chạy bằng Verilator; chưa tổng hợp với thư viện cell, chưa sign-off. |
 | [`035_H264_H265_Encoder`](https://github.com/nguyenquanicd/035_H264_H265_Encoder/blob/main/README.md) | Bộ mã hóa video hợp nhất H.264/H.265 (repo private): HDS VLSIT bản nháp, workbook CSR, RTL, script lint; chưa mô phỏng, chưa tổng hợp, chưa sign-off. |
 | [`036_AXI4_SRAM_Controller`](https://github.com/nguyenquanicd/AXI4-SRAM-CONTROLLER/blob/main/README.md) | Cầu nối AXI4 sang SRAM, bốn phiên bản trong `AXI_SRAM_1ST` đến `AXI_SRAM_4TH`; nên dùng bản thứ 4, có thêm read-modify-write, ECC SEC-DED và cơ chế safety tùy chọn: tài liệu thiết kế, RTL, testbench Verilator, line coverage 98,5 %, toggle 95,9 %; chưa chạy STA, chưa sign-off. |
+| [`037_H264_H265_Decoder`](https://github.com/nguyenquanicd/H264_H265_Decoder/blob/main/README.md) | Bộ giải mã video H.264/H.265 dùng chung phần cứng (repo riêng tư). Đặc tả thiết kế, bảng thanh ghi CSR và tài liệu nghiên cứu đề cập đến mục tiêu 1080p60 và 4K60. RTL chưa được kiểm chứng. |
 
 Sơ đồ khối ở mục 5.2 của mỗi đặc tả là sơ đồ draw.io (`spec/figures/*.drawio`, thư viện symbol VLSIT) kèm bản SVG, do `vlsit_spec_diagram.py` của skill `vlsit-asic-ip-microspec` tạo từ file JSON mô tả sơ đồ nằm cạnh.
 
