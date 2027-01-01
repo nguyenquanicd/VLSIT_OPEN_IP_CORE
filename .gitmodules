@@ -159,3 +159,7 @@
 	path = 037_H264_H265_Decoder
 	url = https://github.com/nguyenquanicd/H264_H265_Decoder.git
 	branch = main
+[submodule "MRV-CPU"]
+	path = MRV-CPU
+	url = https://github.com/nguyenquanicd/MRV-CPU.git
+	branch = main
